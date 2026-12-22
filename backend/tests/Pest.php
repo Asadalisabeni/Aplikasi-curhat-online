@@ -1,0 +1,20 @@
+<?php
+
+use App\Modules\Consent\Database\Seeders\DraftPolicyDocumentSeeder;
+use App\Modules\Identity\Contracts\OtpSender;
+use App\Modules\Identity\Database\Seeders\RolesAndPermissionsSeeder;
+use App\Modules\Region\Database\Seeders\CountrySeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\FakeOtpSender;
+use Tests\TestCase;
+
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
+    ->beforeEach(function () {
+        $this->seed([CountrySeeder::class, RolesAndPermissionsSeeder::class, DraftPolicyDocumentSeeder::class]);
+        $this->otp = new FakeOtpSender;
+        $this->app->instance(OtpSender::class, $this->otp);
+    })
+    ->in('Feature', 'Unit');
+
+pest()->extend(TestCase::class)->in('Architecture');

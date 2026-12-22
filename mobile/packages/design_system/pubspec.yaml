@@ -1,0 +1,16 @@
+name: design_system
+description: Tokens, theme and shared widgets. Single source for UI components.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.DS_Store
+# Flutter
+mobile/**/.dart_tool/
+mobile/**/build/
+mobile/**/.flutter-plugins*
+mobile/pubspec.lock

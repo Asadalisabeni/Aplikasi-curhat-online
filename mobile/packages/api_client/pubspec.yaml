@@ -1,0 +1,13 @@
+name: api_client
+description: HTTP client for /api/v1 with token refresh and problem+json errors.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  dio: ^5.4.0
+
+dev_dependencies:
+  test: ^1.25.0

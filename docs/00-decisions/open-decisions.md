@@ -1,0 +1,27 @@
+# Keputusan Terbuka untuk Pemilik Produk
+
+Urut berdasarkan seberapa memblokir. Kolom "Rekomendasi" adalah usulan tim, bukan keputusan.
+
+| ID | Keputusan | Opsi | Rekomendasi 💡 | Memblokir fase | Butuh |
+|---|---|---|---|---|---|
+| ~~D-01~~ | Negara & batas usia MVP | **✅ DIPUTUSKAN 22 Des 2026: Indonesia saja, 18+** ([DL-001](decision-log.md#dl-001)) | — | — | — |
+| ~~D-02~~ | Psikiater di MVP? | **✅ DIPUTUSKAN 22 Des 2026: ditunda dari MVP** ([DL-001](decision-log.md#dl-001)) | — | — | — |
+| ~~D-03~~ | Satu app atau dua app di store | **✅ DIPUTUSKAN 22 Des 2026: dua app, satu codebase** ([DL-002](decision-log.md#dl-002)) | — | — | — |
+| D-04 | Struktur hukum platform (marketplace PSE vs penyelenggara telekesehatan vs kemitraan fasyankes) | — | Tunggu opini hukum | 4 | Hukum |
+| ~~D-05~~ | Siapa menanggung fee gateway | **✅ DIPUTUSKAN 22 Des 2026: hibrida — platform untuk QRIS/VA (dan metode murah lain), klien untuk kartu & internasional** ([DL-002](decision-log.md#dl-002)) | — | — | — |
+| D-06 | Perlakuan pajak (PPN, PPh) | — | Konsultan pajak | 6 | Pajak |
+| D-07 | Kebijakan refund & pembatalan | Lihat business-model §7 | Usulan di §7 | 6 | PO, klinis |
+| D-08 | Siapa Clinical Lead berlisensi | — | Rekrut sebelum Phase 5 | 5 | PO |
+| D-09 | Vendor voice/video | LiveKit / Agora / lainnya | PoC 2 minggu dulu | 5 | Tech |
+| ~~D-10~~ | Cloud & region hosting | **✅ DIPUTUSKAN 22 Des 2026: hyperscaler region Jakarta** (penyedia spesifik dipilih di Phase 3) ([DL-002](decision-log.md#dl-002)) | — | — | — |
+| D-11 | Nasib booking yang sudah ada saat lisensi profesional Expired | batalkan+refund / izinkan sampai tanggal X | Batalkan + refund + bantu pindah profesional | 4 | Klinis, PO |
+| D-12 | Masa retensi tiap kelas data | — | Lihat ERD §6 | 3 | Hukum, klinis |
+| D-13 | Payment gateway Indonesia pertama | Xendit / Midtrans / lainnya | Bandingkan penawaran tertulis | 6 | Finance |
+| D-14 | Nama merchant di mutasi bank (privasi) | nama brand / nama PT netral | Nama PT netral | 6 | PO |
+| D-15 | Nama & logo brand | 5 alternatif | Pilih 1–2 untuk uji pengguna + cek merek | 2 | PO |
+| ~~D-16~~ | Masa sengketa sebelum dana profesional `available` | **✅ DIPUTUSKAN 22 Des 2026: 3 hari** (dapat dikonfigurasi admin) ([DL-002](decision-log.md#dl-002)) | — | — | — |
+| D-17 | Minimum & fee withdrawal, jadwal settlement | — | Rp100.000 minimum, gratis 1×/minggu (usulan) | 6 | Finance |
+| D-18 | Komisi berbeda per negara/kategori? | — | Infrastruktur siap; default 10% | 6 | PO |
+| D-19 | Penyimpanan isi chat di perangkat | tidak disimpan / cache terenkripsi terbatas | Cache terenkripsi 30 hari, bisa dihapus pengguna | 5 | Security, PO |
+| D-20 | Auto-accept booking atau profesional harus menerima manual | — | Pilihan per profesional, default auto-accept untuk slot yang dibuka | 4 | PO |
+| D-21 | Siapa menanggung fee **e-wallet** (GoPay, OVO, DANA, ShopeePay) | platform / klien | Putuskan setelah penawaran gateway (D-13); bila fee ≤ ±1,5% → platform | 6 | PO, finance |

@@ -1,0 +1,15 @@
+name: platform_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+# Dart pub workspace (ADR-0002): two store apps sharing packages.
+workspace:
+  - apps/client
+  - apps/professional
+  - packages/design_system
+  - packages/api_client
+
+dev_dependencies:
+  flutter_lints: ^5.0.0

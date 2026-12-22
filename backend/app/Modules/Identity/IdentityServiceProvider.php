@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Identity;
+
+use App\Modules\Identity\Contracts\OtpSender;
+use App\Modules\Identity\Infrastructure\DevelopmentOtpSender;
+use App\Shared\Support\ModuleServiceProvider;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+
+final class IdentityServiceProvider extends ModuleServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->bind(OtpSender::class, DevelopmentOtpSender::class);
+    }
+
+    protected function bootModule(): void
+    {
+        $email = fn (Request $r): string => mb_strtolower((string) $r->input('email'));
+
+        RateLimiter::for('identity-login', fn (Request $r) => [
+            Limit::perMinute(5)->by('login:'.$email($r).'|'.$r->ip()),
+            Limit::perMinute(30)->by('login-ip:'.$r->ip()),
+        ]);
+        RateLimiter::for('identity-register', fn (Request $r) => Limit::perHour(10)->by('register:'.$r->ip()));
+        RateLimiter::for('identity-otp', fn (Request $r) => [
+            Limit::perMinute(5)->by('otp:'.($r->user()?->getAuthIdentifier() ?? $email($r)).'|'.$r->ip()),
+            Limit::perHour(30)->by('otp-ip:'.$r->ip()),
+        ]);
+        RateLimiter::for('identity-refresh', fn (Request $r) => Limit::perMinute(30)->by('refresh:'.$r->ip()));
+    }
+}

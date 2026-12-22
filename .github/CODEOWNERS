@@ -1,0 +1,4 @@
+# Sensitive modules need two reviewers (folder-structure.md). Replace placeholders with real teams.
+/backend/app/Modules/Identity/  @org/security-reviewers @org/backend-leads
+/backend/app/Modules/Audit/     @org/security-reviewers @org/backend-leads
+/docs/03-security/              @org/security-reviewers
