@@ -96,6 +96,10 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'search_path' => 'public',
+            // Always UTC: Laravel writes timestamps without an offset, so the session time zone decides
+            // how timestamptz values are stored. Never rely on the server default (it caused shifted
+            // appointment times on a non-UTC server).
+            'timezone' => 'UTC',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 

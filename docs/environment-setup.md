@@ -5,9 +5,10 @@
 |---|---|---|
 | PHP | 8.3+ (produksi 8.4) | Ekstensi: `pdo_pgsql`, `pdo_sqlite`, `intl`, `zip`, `bcmath` |
 | Composer | 2.x | |
-| PostgreSQL | 17 (via Docker) | Wajib untuk fitur khusus PostgreSQL (trigger audit, nanti exclusion constraint booking) |
+| PostgreSQL | 17 | Wajib untuk fitur khusus PostgreSQL (trigger audit, exclusion constraint booking). Docker atau biner lokal (lihat di bawah) |
+| Terraform | ≥ 1.10 (diuji 1.17.3) | Untuk `infra/terraform/` |
 | Docker | terbaru | Untuk `infra/docker-compose.yml` |
-| Flutter | stable (3.50 saat ditulis) | Untuk `mobile/` |
+| Flutter | stable (diuji 3.50.4 / Dart 3.14.4) | Untuk `mobile/`. Build Android butuh JDK 21 + Android SDK (diuji: platform 36, build-tools 37.0.0, dipasang via `android sdk install` dari cmdline-tools 24.0); build iOS butuh macOS + Xcode |
 
 ## Backend — cara cepat tanpa Docker (SQLite)
 ```powershell
@@ -30,6 +31,33 @@ docker compose -f infra/docker-compose.yml exec app php artisan key:generate
 docker compose -f infra/docker-compose.yml exec app php artisan migrate:fresh --seed
 ```
 - API: http://localhost:8000/api/v1 · Admin: http://localhost:8000/admin · Email lokal: http://localhost:8025 · Dok API (lokal saja): http://localhost:8000/docs/api
+
+## PostgreSQL lokal tanpa Docker
+
+Untuk mesin tanpa Docker/virtualisasi. Biner resmi EDB (zip, tanpa hak admin), contoh di `C:\Users\<anda>\dev\pgsql`:
+```powershell
+initdb -D $HOME\dev\pgdata -U postgres -W --auth=scram-sha-256 -E UTF8 --locale=C
+pg_ctl -D $HOME\dev\pgdata -l $HOME\dev\pgdata\server.log start
+```
+Server **tidak** berjalan otomatis setelah restart; jalankan lagi `pg_ctl … start`. Buat role `platform` dan database `platform` serta `platform_test`, lalu isi `DB_*` di `backend/.env` (di-ignore git).
+
+Menjalankan test di PostgreSQL (PowerShell):
+```powershell
+$env:DB_CONNECTION="pgsql"; $env:DB_DATABASE="platform_test"; $env:DB_USERNAME="platform"; $env:DB_PASSWORD="<password lokal>"
+vendor/bin/pest
+```
+Koneksi `pgsql` selalu memakai zona waktu sesi UTC (`config/database.php`); jangan dihapus — tanpa itu server non-UTC menyimpan jadwal bergeser.
+
+## Flutter di Windows: batas panjang path
+
+`flutter test` gagal mengompilasi shader (`ink_sparkle.frag`) bila path proyek terlalu panjang (batas 260 karakter Windows). Letakkan repo di path pendek (mis. `C:\src\platform`) atau aktifkan *Long Paths* Windows (butuh admin).
+```powershell
+cd mobile
+flutter pub get
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+cd packages/design_system; flutter test; cd ../api_client; flutter test
+```
 
 ## Membuat akun staf pertama (lokal)
 ```powershell

@@ -9,7 +9,11 @@ import 'token_store.dart';
 /// Concurrent 401s share a single refresh call: refresh tokens are single-use and the backend
 /// revokes the whole session if a spent token is replayed.
 class AuthInterceptor extends QueuedInterceptor {
-  AuthInterceptor({required this.store, required this.refreshDio, required this.onSessionExpired});
+  AuthInterceptor({
+    required this.store,
+    required this.refreshDio,
+    required this.onSessionExpired,
+  });
 
   final TokenStore store;
 
@@ -20,7 +24,10 @@ class AuthInterceptor extends QueuedInterceptor {
   static const _retriedKey = 'auth_retried';
 
   @override
-  Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     final token = await store.readAccessToken();
     if (token != null) {
       options.headers['Authorization'] = 'Bearer $token';
@@ -29,15 +36,21 @@ class AuthInterceptor extends QueuedInterceptor {
   }
 
   @override
-  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     final request = err.requestOptions;
     final isUnauthorized = err.response?.statusCode == 401;
 
-    if (!isUnauthorized || request.extra[_retriedKey] == true || request.path.contains('/auth/')) {
+    if (!isUnauthorized ||
+        request.extra[_retriedKey] == true ||
+        request.path.contains('/auth/')) {
       return handler.next(err);
     }
 
-    final sentToken = (request.headers['Authorization'] as String?)?.replaceFirst('Bearer ', '');
+    final sentToken = (request.headers['Authorization'] as String?)
+        ?.replaceFirst('Bearer ', '');
     final currentToken = await store.readAccessToken();
 
     // Another queued request may already have refreshed.
@@ -66,8 +79,13 @@ class AuthInterceptor extends QueuedInterceptor {
     if (refreshToken == null) return false;
 
     try {
-      final res = await refreshDio.post<Map<String, dynamic>>('/auth/refresh', data: {'refresh_token': refreshToken});
-      final tokens = (res.data!['data'] as Map<String, dynamic>)['tokens'] as Map<String, dynamic>;
+      final res = await refreshDio.post<Map<String, dynamic>>(
+        '/auth/refresh',
+        data: {'refresh_token': refreshToken},
+      );
+      final tokens =
+          (res.data!['data'] as Map<String, dynamic>)['tokens']
+              as Map<String, dynamic>;
       await store.save(
         accessToken: tokens['access_token'] as String,
         refreshToken: tokens['refresh_token'] as String,

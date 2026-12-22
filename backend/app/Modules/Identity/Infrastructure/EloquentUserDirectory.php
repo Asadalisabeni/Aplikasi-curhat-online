@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Identity\Infrastructure;
+
+use App\Modules\Audit\Contracts\AuditLogger;
+use App\Modules\Identity\Contracts\UserDirectory;
+use App\Modules\Identity\Contracts\UserSummary;
+use App\Modules\Identity\Domain\RoleName;
+use App\Modules\Identity\Domain\UserStatus;
+use App\Modules\Identity\Models\User;
+
+final class EloquentUserDirectory implements UserDirectory
+{
+    public function __construct(private readonly AuditLogger $audit) {}
+
+    public function find(string $userId): ?UserSummary
+    {
+        $user = User::query()->find($userId);
+
+        return $user === null ? null : new UserSummary(
+            id: $user->id,
+            isActive: $user->status === UserStatus::Active,
+            countryCode: $user->country_code,
+            timezone: $user->timezone,
+            emailVerified: $user->email_verified_at !== null,
+            phoneVerified: $user->phone_verified_at !== null,
+        );
+    }
+
+    public function grantRole(string $userId, RoleName $role, ?string $actorId): void
+    {
+        $user = User::query()->findOrFail($userId);
+        if ($user->hasRole($role->value)) {
+            return;
+        }
+
+        $user->assignRole($role->value);
+        $this->audit->record('user.role_granted', $actorId, 'user', $user->id, ['role' => $role->value]);
+    }
+}

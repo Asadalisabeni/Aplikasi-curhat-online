@@ -3,7 +3,7 @@
 /*
  * Modules may depend on each other only through Contracts (docs/02-architecture/application-architecture.md §2).
  */
-$modules = ['Identity', 'Region', 'Consent', 'Audit', 'Settings'];
+$modules = ['Identity', 'Region', 'Consent', 'Audit', 'Settings', 'Professional', 'Scheduling', 'Booking'];
 
 foreach ($modules as $module) {
     foreach (array_diff($modules, [$module]) as $other) {

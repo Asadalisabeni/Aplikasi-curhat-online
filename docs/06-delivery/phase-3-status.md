@@ -28,7 +28,13 @@ Tanggal: 22 Des 2026. Fase **belum selesai**; increment kedua (backend & admin f
 
 Hasil terakhir: **Pest 83 lulus, 1 di-skip** (khusus PostgreSQL), 283 assertion, **PHPStan level 6: 0 error**, **Pint: bersih**, ekspor OpenAPI 14 path tanpa error.
 
-## Ditulis tetapi BELUM diverifikasi
+## Pembaruan 22 Des 2026 (setelah tool terpasang)
+- Test di **PostgreSQL 17.12 lokal**: semua lulus, termasuk trigger audit; menemukan dan memperbaiki bug zona waktu sesi (lihat [phase-4-status](phase-4-status.md)).
+- **Flutter 3.50.4**: `analyze`, `dart format`, dan 7 test lulus (setelah migrasi `package:flutter/material.dart` → `package:material_ui`, dan dari path pendek).
+- **Terraform 1.17.3**: `fmt -check` dan `validate` lulus untuk `bootstrap` dan `envs/staging` (provider AWS 6.75.0); lock file multi-platform di-commit. Belum ada `plan`/`apply`.
+- Docker & CI masih belum diverifikasi.
+
+## Ditulis tetapi BELUM diverifikasi (status awal)
 | Item | Alasan | Diverifikasi oleh |
 |---|---|---|
 | Flutter workspace (design system, api_client + test refresh token, dua app) | Flutter SDK tidak terpasang di mesin pengembangan | `mobile-ci.yml` |

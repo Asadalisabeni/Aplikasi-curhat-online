@@ -17,7 +17,9 @@ class ApiProblem implements Exception {
       status: (json['status'] as int?) ?? 0,
       detail: json['detail'] as String?,
       errors: rawErrors is Map<String, dynamic>
-          ? rawErrors.map((k, v) => MapEntry(k, (v as List<dynamic>).cast<String>()))
+          ? rawErrors.map(
+              (k, v) => MapEntry(k, (v as List<dynamic>).cast<String>()),
+            )
           : const {},
       requestId: json['request_id'] as String?,
     );

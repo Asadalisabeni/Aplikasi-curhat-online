@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\Modules\Identity;
 
 use App\Modules\Identity\Contracts\OtpSender;
+use App\Modules\Identity\Contracts\UserDirectory;
+use App\Modules\Identity\Http\Middleware\EnsureUserIsActive;
 use App\Modules\Identity\Infrastructure\DevelopmentOtpSender;
+use App\Modules\Identity\Infrastructure\EloquentUserDirectory;
 use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Policies\UserPolicy;
 use App\Shared\Support\ModuleServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -19,11 +23,14 @@ final class IdentityServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->bind(OtpSender::class, DevelopmentOtpSender::class);
+        $this->app->bind(UserDirectory::class, EloquentUserDirectory::class);
     }
 
     protected function bootModule(): void
     {
         Gate::policy(User::class, UserPolicy::class);
+        // Other modules protect routes with the alias, never by importing Identity\Http.
+        $this->app->make(Router::class)->aliasMiddleware('active', EnsureUserIsActive::class);
 
         $email = fn (Request $r): string => mb_strtolower((string) $r->input('email'));
 

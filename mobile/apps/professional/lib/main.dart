@@ -1,6 +1,5 @@
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Phase 3 skeleton. Auth flow, routing guards, secure token storage and l10n generation
 /// are the next Flutter tasks (docs/06-delivery/phase-3-status.md).

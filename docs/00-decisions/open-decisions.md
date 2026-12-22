@@ -25,3 +25,6 @@ Urut berdasarkan seberapa memblokir. Kolom "Rekomendasi" adalah usulan tim, buka
 | D-19 | Penyimpanan isi chat di perangkat | tidak disimpan / cache terenkripsi terbatas | Cache terenkripsi 30 hari, bisa dihapus pengguna | 5 | Security, PO |
 | D-20 | Auto-accept booking atau profesional harus menerima manual | — | Pilihan per profesional, default auto-accept untuk slot yang dibuka | 4 | PO |
 | D-21 | Siapa menanggung fee **e-wallet** (GoPay, OVO, DANA, ShopeePay) | platform / klien | Putuskan setelah penawaran gateway (D-13); bila fee ≤ ±1,5% → platform | 6 | PO, finance |
+| D-22 | Parameter pemesanan: minimum notice, horizon, durasi sesi, lama hold, batas hold per klien | — | 120 menit; 60 hari; 30/45/60/90 menit; 10 menit; 3 hold ([phase-4-status](../06-delivery/phase-4-status.md)) | 4 | PO, Clinical Lead |
+| D-23 | Batas harga sesi per negara | — | ID: Rp50.000–Rp5.000.000 | 4 | PO, Finance |
+| D-24 | Daftar spesialisasi awal | — | 12 usulan di `ProfessionalReferenceSeeder` | 4 | Clinical Lead |

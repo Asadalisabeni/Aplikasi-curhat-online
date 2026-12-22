@@ -42,7 +42,8 @@
             "Tests\\": "tests/"
         },
         "files": [
-            "tests/Feature/Identity/helpers.php"
+            "tests/Feature/Identity/helpers.php",
+            "tests/Feature/Marketplace/helpers.php"
         ]
     },
     "scripts": {

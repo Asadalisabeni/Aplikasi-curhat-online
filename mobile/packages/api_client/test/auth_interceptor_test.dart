@@ -11,18 +11,30 @@ class FakeBackend implements HttpClientAdapter {
   bool refreshFails = false;
 
   @override
-  Future<ResponseBody> fetch(RequestOptions o, Stream<Uint8List>? body, Future<void>? cancel) async {
+  Future<ResponseBody> fetch(
+    RequestOptions o,
+    Stream<Uint8List>? body,
+    Future<void>? cancel,
+  ) async {
     ResponseBody json(int status, Object data) => ResponseBody.fromString(
-          jsonEncode(data),
-          status,
-          headers: {
-            Headers.contentTypeHeader: [status >= 400 ? 'application/problem+json' : 'application/json'],
-          },
-        );
+      jsonEncode(data),
+      status,
+      headers: {
+        Headers.contentTypeHeader: [
+          status >= 400 ? 'application/problem+json' : 'application/json',
+        ],
+      },
+    );
 
     if (o.path == '/auth/refresh') {
       refreshCalls++;
-      if (refreshFails) return json(401, {'type': 'x/problems/invalid-refresh-token', 'title': 't', 'status': 401});
+      if (refreshFails) {
+        return json(401, {
+          'type': 'x/problems/invalid-refresh-token',
+          'title': 't',
+          'status': 401,
+        });
+      }
       return json(200, {
         'data': {
           'tokens': {'access_token': 'new', 'refresh_token': 'r2'},
@@ -30,8 +42,14 @@ class FakeBackend implements HttpClientAdapter {
       });
     }
 
-    if (o.headers['Authorization'] == 'Bearer new') return json(200, {'ok': true});
-    return json(401, {'type': 'x/problems/unauthenticated', 'title': 't', 'status': 401});
+    if (o.headers['Authorization'] == 'Bearer new') {
+      return json(200, {'ok': true});
+    }
+    return json(401, {
+      'type': 'x/problems/unauthenticated',
+      'title': 't',
+      'status': 401,
+    });
   }
 
   @override
@@ -44,12 +62,12 @@ void main() {
   late bool expired;
 
   Dio client() => createApiClient(
-        baseUrl: 'https://api.test/api/v1',
-        store: store,
-        locale: () => 'id',
-        onSessionExpired: () => expired = true,
-        adapter: backend,
-      );
+    baseUrl: 'https://api.test/api/v1',
+    store: store,
+    locale: () => 'id',
+    onSessionExpired: () => expired = true,
+    adapter: backend,
+  );
 
   setUp(() async {
     store = InMemoryTokenStore();
@@ -68,7 +86,11 @@ void main() {
 
   test('concurrent 401s share a single refresh call', () async {
     final dio = client();
-    await Future.wait([dio.get<dynamic>('/me'), dio.get<dynamic>('/me'), dio.get<dynamic>('/me')]);
+    await Future.wait([
+      dio.get<dynamic>('/me'),
+      dio.get<dynamic>('/me'),
+      dio.get<dynamic>('/me'),
+    ]);
 
     expect(backend.refreshCalls, 1);
   });
@@ -76,7 +98,10 @@ void main() {
   test('clears tokens and signals expiry when refresh fails', () async {
     backend.refreshFails = true;
 
-    await expectLater(client().get<dynamic>('/me'), throwsA(isA<DioException>()));
+    await expectLater(
+      client().get<dynamic>('/me'),
+      throwsA(isA<DioException>()),
+    );
     expect(await store.readAccessToken(), isNull);
     expect(expired, isTrue);
   });

@@ -47,6 +47,12 @@ final class PlatformDefaultsSeeder extends Seeder
                 'international' => 'client',
                 'ewallet' => null, // D-21 pending: payments must refuse methods with an undecided bearer
             ], 'DL-002 / D-05; e-wallet pending D-21'],
+            ['booking.min_notice_minutes', null, 120, 'Earliest bookable start from now (assumption, PO to confirm)'],
+            ['booking.max_advance_days', null, 60, 'Booking horizon (assumption)'],
+            ['booking.slot_step_minutes', null, 30, 'Grid for generated start times'],
+            ['booking.allowed_durations', null, [30, 45, 60, 90], 'Session lengths a professional may offer'],
+            ['pricing.min_price_minor', 'ID', 5000000, 'Rp50.000 (ISO minor units; assumption)'],
+            ['pricing.max_price_minor', 'ID', 500000000, 'Rp5.000.000 (ISO minor units; assumption)'],
             ['app.min_supported_version', null, ['android' => '0.1.0', 'ios' => '0.1.0'], 'Forced-update threshold'],
         ];
 

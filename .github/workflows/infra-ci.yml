@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
-        with: { terraform_version: "~1.16" }
+        with: { terraform_version: "~1.17" }
       - run: terraform fmt -check -recursive -diff ../..
         if: matrix.dir == 'bootstrap'
       # No credentials and no backend: syntax, types and provider schema only. Nothing is planned or applied.

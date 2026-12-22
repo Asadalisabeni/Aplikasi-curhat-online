@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
 
@@ -19,10 +19,14 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: AppColors.surface,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       cardTheme: const CardThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.card))),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.card)),
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(minimumSize: const Size(kMinTouchTarget, kMinTouchTarget)),
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(kMinTouchTarget, kMinTouchTarget),
+        ),
       ),
     );
   }

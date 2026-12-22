@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Identity\Contracts;
+
+use App\Modules\Identity\Domain\RoleName;
+
+interface UserDirectory
+{
+    public function find(string $userId): ?UserSummary;
+
+    /** Idempotent; audited by the implementation. */
+    public function grantRole(string $userId, RoleName $role, ?string $actorId): void;
+}
