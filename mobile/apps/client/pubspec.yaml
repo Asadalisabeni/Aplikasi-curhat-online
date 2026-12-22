@@ -16,10 +16,12 @@ dependencies:
     sdk: flutter
   design_system:
   api_client:
+  app_core:
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  dio: ^5.4.0
 
 flutter:
   uses-material-design: true

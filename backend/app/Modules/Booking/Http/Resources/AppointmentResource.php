@@ -8,15 +8,23 @@ use App\Modules\Booking\Models\Appointment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin Appointment */
+/**
+ * Controllers put the professionals' public names in the request attribute
+ * NAMES (resolved once per response through ProfessionalDirectory, no N+1).
+ *
+ * @mixin Appointment
+ */
 final class AppointmentResource extends JsonResource
 {
+    public const NAMES = 'booking.professional_names';
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
         return [
             'id' => $this->id,
             'professional_id' => $this->professional_id,
+            'professional_name' => ((array) $request->attributes->get(self::NAMES, []))[$this->professional_id] ?? null,
             'offering_id' => $this->service_offering_id,
             'type' => $this->type,
             'method' => $this->method,

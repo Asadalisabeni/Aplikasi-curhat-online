@@ -31,10 +31,12 @@ it('books an available slot as a hold with a price snapshot (#5)', function () {
         ->assertJsonPath('data.status', 'held')
         ->assertJsonPath('data.price_minor', 25000000)
         ->assertJsonPath('data.currency', 'IDR')
+        ->assertJsonPath('data.professional_name', $this->pro['profile']->public_name)
         ->assertJsonPath('data.ends_at', '2027-03-02T03:00:00+00:00')
         ->assertJsonPath('data.hold_expires_at', '2027-03-01T00:10:00+00:00');
 
-    $this->getJson('/api/v1/appointments')->assertOk()->assertJsonCount(1, 'data');
+    $this->getJson('/api/v1/appointments')->assertOk()->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.professional_name', $this->pro['profile']->public_name);
     expect(AuditLog::query()->where('action', 'appointment.held')->exists())->toBeTrue();
 });
 

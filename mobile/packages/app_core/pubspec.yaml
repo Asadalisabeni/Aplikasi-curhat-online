@@ -1,0 +1,21 @@
+name: app_core
+description: Session, secure token storage, sign-in, formatting and error mapping shared by both apps.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+  dio: ^5.4.0
+  flutter_secure_storage: ^11.2.0
+  api_client:
+  design_system:
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

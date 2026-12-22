@@ -8,6 +8,7 @@ use App\Modules\Booking\Application\AppointmentBooking;
 use App\Modules\Booking\Domain\AppointmentStatus;
 use App\Modules\Booking\Http\Resources\AppointmentResource;
 use App\Modules\Booking\Models\Appointment;
+use App\Modules\Professional\Contracts\ProfessionalDirectory;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,7 +17,7 @@ use Illuminate\Validation\Rule;
 
 final class AppointmentController
 {
-    public function __construct(private readonly AppointmentBooking $booking) {}
+    public function __construct(private readonly AppointmentBooking $booking, private readonly ProfessionalDirectory $professionals) {}
 
     /** The client's appointments. */
     public function index(Request $request): AnonymousResourceCollection
@@ -31,12 +32,18 @@ final class AppointmentController
             default => $query->whereIn('status', AppointmentStatus::BLOCKING)->where('ends_at', '>', now())->orderBy('starts_at'),
         };
 
-        return AppointmentResource::collection($query->paginate(20));
+        $page = $query->paginate(20);
+        $this->withNames($request, $page->getCollection()->pluck('professional_id')->all());
+
+        return AppointmentResource::collection($page);
     }
 
     public function show(Request $request, string $appointmentId): AppointmentResource
     {
-        return AppointmentResource::make($this->own($request, $appointmentId));
+        $appointment = $this->own($request, $appointmentId);
+        $this->withNames($request, [$appointment->professional_id]);
+
+        return AppointmentResource::make($appointment);
     }
 
     /** Reserve a slot. The hold expires after `booking.hold_minutes` unless paid (Phase 6). Requires Idempotency-Key. */
@@ -55,6 +62,8 @@ final class AppointmentController
             CarbonImmutable::parse($data['starts_at']),
         );
 
+        $this->withNames($request, [$appointment->professional_id]);
+
         return AppointmentResource::make($appointment)->response()->setStatusCode(201);
     }
 
@@ -63,7 +72,15 @@ final class AppointmentController
         $data = $request->validate(['reason' => ['nullable', 'string', 'max:500']]);
         $appointment = $this->own($request, $appointmentId);
 
+        $this->withNames($request, [$appointment->professional_id]);
+
         return AppointmentResource::make($this->booking->cancel($appointment, (string) $request->user()?->getAuthIdentifier(), $data['reason'] ?? null));
+    }
+
+    /** @param  list<string>  $ids */
+    private function withNames(Request $request, array $ids): void
+    {
+        $request->attributes->set(AppointmentResource::NAMES, $this->professionals->publicNames($ids));
     }
 
     /** Clients only ever see their own appointments (404 otherwise, never 403, to avoid id probing). */

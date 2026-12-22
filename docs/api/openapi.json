@@ -2718,6 +2718,12 @@
                     "professional_id": {
                         "type": "string"
                     },
+                    "professional_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "offering_id": {
                         "type": "string"
                     },
@@ -2771,6 +2777,7 @@
                 "required": [
                     "id",
                     "professional_id",
+                    "professional_name",
                     "offering_id",
                     "type",
                     "method",

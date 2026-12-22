@@ -29,6 +29,19 @@ final class EloquentProfessionalDirectory implements ProfessionalDirectory
         return $profile === null ? null : self::snapshot($profile);
     }
 
+    public function publicNames(array $professionalIds): array
+    {
+        if ($professionalIds === []) {
+            return [];
+        }
+
+        /** @var array<string, string> $names */
+        $names = ProfessionalProfile::query()->whereIn('id', array_values(array_unique($professionalIds)))
+            ->pluck('public_name', 'id')->all();
+
+        return $names;
+    }
+
     public function bookableOffering(string $professionalId, string $offeringId): ?BookableOffering
     {
         $offering = ServiceOffering::query()->with('professional')

@@ -9,7 +9,7 @@ Status per 22 Des 2026. "Hijau" berarti test otomatis lulus **di SQLite dan Post
 | 1 | User dapat mendaftar dan login | 3 | ✅ hijau | `tests/Feature/Identity/RegistrationTest.php`, `AuthenticationTest.php` |
 | 2 | Profesional dapat melakukan pendaftaran | 4 | ✅ hijau | `tests/Feature/Marketplace/ProfessionalOnboardingTest.php`, `VerificationTest.php` |
 | 3 | Profesional tidak dapat menerima booking sebelum terverifikasi | 4 | ✅ hijau | `BookingTest.php` (*does not accept bookings for unverified, closed or suspended professionals*), `ProfessionalOnboardingTest.php` (*cannot open bookings before being verified*), `DiscoveryTest.php` |
-| 4 | User dapat mencari profesional | 4 | ✅ hijau | `DiscoveryTest.php` |
+| 4 | User dapat mencari profesional | 4 | ✅ hijau | `DiscoveryTest.php`; Flutter: `apps/client/test/booking_flow_test.dart` |
 | 5 | User dapat melakukan booking | 4 | ✅ hijau (sampai status *held*) | `BookingTest.php`. Konfirmasi setelah pembayaran = Phase 6 |
 | 6 | Sistem mencegah jadwal ganda | 4 | ✅ hijau | `BookingTest.php`, termasuk insert mentah yang ditolak exclusion constraint PostgreSQL (`23P01`) |
 | 7 | User dapat melakukan pembayaran | 6 | ⏳ belum | — |

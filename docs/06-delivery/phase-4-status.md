@@ -1,6 +1,6 @@
 # Phase 4 — Core Marketplace: Status
 
-Tanggal: 22 Des 2026. **Backend Phase 4 selesai dan teruji lokal; layar Flutter Phase 4 belum dibuat.**
+Tanggal: 22 Des 2026. **Backend dan layar Flutter Phase 4 selesai dan teruji lokal (test otomatis, belum dijalankan di perangkat/emulator).**
 
 ## Selesai & terverifikasi lokal
 Diuji di **SQLite dan PostgreSQL 17.12** (PHP 8.3.30). Hasil terakhir: **136 test; PostgreSQL 135 lulus / 1 skip, SQLite 133 lulus / 3 skip** (skip = test khusus driver lain). PHPStan level 6: 0 error. Pint bersih. OpenAPI 32 path tanpa error.
@@ -15,13 +15,28 @@ Diuji di **SQLite dan PostgreSQL 17.12** (PHP 8.3.30). Hasil terakhir: **136 tes
 | Discovery publik | Hanya profesional terverifikasi + menerima pemesanan + kategori & metode terbuka; pencarian nama/bio (case-insensitive), filter kategori/spesialisasi/metode/bahasa/harga (metode+harga harus cocok di layanan yang sama), sort harga/pengalaman; profil publik tanpa ID akun, email, atau kredensial |
 | Kontrak antar-modul | `Identity\Contracts\UserDirectory`, `Professional\Contracts\ProfessionalDirectory`, `Scheduling\Contracts\{SlotFinder, BusyTimeProvider}`; batas modul ditegakkan test arsitektur untuk 8 modul |
 
+## Layar Flutter (Phase 4)
+Diuji dengan **33 test** Flutter (widget + API dengan backend palsu yang mengikuti bentuk respons backend asli), `flutter analyze` dan `dart format` bersih.
+
+| Aplikasi | Layar |
+|---|---|
+| Klien | Cari profesional (teks, kategori, metode, urutan, muat lebih banyak), profil publik, pilih layanan, pilih jadwal 14 hari (waktu perangkat), masuk saat diperlukan, tahan slot dengan `Idempotency-Key` yang dipakai ulang saat retry, konflik slot → pesan + muat ulang jadwal, layar "slot ditahan", Janji saya (mendatang/selesai/dibatalkan, batalkan hold) |
+| Profesional | Masuk, verifikasi telepon (SMS OTP), isi/ubah profil, unggah dokumen (foto/pindaian), layanan & tarif, jam kerja mingguan & cuti, kirim untuk verifikasi (daftar kekurangan dari server), status verifikasi + alasan penolakan, buka/tutup pemesanan setelah terverifikasi, jadwal mendatang |
+| Bersama (`packages/app_core`) | Sesi, token di Keychain/Keystore (`flutter_secure_storage`), layar Masuk, format Rupiah & tanggal Indonesia, pemetaan error ke status layar (offline/gagal) tanpa membocorkan detail teknis |
+
+Backend ikut ditambah `professional_name` pada respons janji klien (lewat kontrak `ProfessionalDirectory::publicNames`, tanpa N+1).
+
 ## Bug yang ditemukan oleh PostgreSQL lokal (sudah diperbaiki)
 Server PostgreSQL dengan zona waktu default selain UTC menyimpan semua `timestamptz` bergeser (Laravel mengirim timestamp tanpa offset). Akibatnya **tabrakan jadwal tidak terdeteksi**. Di CI dan RDS (default UTC) bug ini tersembunyi. Perbaikan: koneksi `pgsql` selalu `timezone = UTC` + test regresi `tests/Unit/Shared/DatabaseTimezoneTest.php`.
 
 ## Belum / di luar Phase 4 ini
 | Item | Alasan / rencana |
 |---|---|
-| Layar Flutter (discovery, profil, kalender slot, booking, onboarding profesional) | Skeleton Flutter baru sekarang terverifikasi (analyze, format, 7 test lulus). Layar dibangun berikutnya di atas API ini |
+| Uji di perangkat/emulator dan build APK | Folder `android/`/`ios/` belum dibuat (menunggu bundle ID, D-15). Emulator tidak bisa jalan di mesin dev saat ini (virtualisasi mati) |
+| Unggah PDF kredensial dari aplikasi | Saat ini foto/pindaian JPG/PNG via `image_picker` (flutter.dev). `file_picker` belum dipakai: publisher pub.dev berganti, perlu ditinjau dulu |
+| Pendaftaran akun klien, lupa kata sandi di aplikasi | Endpoint ada sejak Phase 3; layar Flutter belum (saat ini hanya Masuk) |
+| Teks UI multi-bahasa (gen-l10n) | Teks masih Bahasa Indonesia langsung di kode; dipindah ke ARB sebelum ekspansi negara |
+| Isi layar bantuan darurat | Tombol "Bantuan" belum membuka konten: nomor dan prosedur krisis harus disahkan Clinical Lead (critical test #16) |
 | Instant booking | Ditunda per DL-001 (flag `consultation.instant` mati) |
 | Konfirmasi booking setelah bayar, pembatalan sesi berbayar & refund | Phase 6 |
 | Terima/tolak manual oleh profesional (D-20) | Saat ini auto-accept untuk slot yang dibuka (sesuai rekomendasi D-20); opsi manual menunggu keputusan |

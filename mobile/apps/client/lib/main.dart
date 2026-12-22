@@ -1,45 +1,15 @@
-import 'package:design_system/design_system.dart';
+import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Phase 3 skeleton. Auth flow, routing guards, secure token storage and l10n generation
-/// are the next Flutter tasks (docs/06-delivery/phase-3-status.md).
-void main() => runApp(const App());
+import 'src/app.dart';
 
-class App extends StatelessWidget {
-  const App({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Platform',
-      theme: AppTheme.light(),
-      locale: const Locale('id'),
-      supportedLocales: const [Locale('id'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: const HomePlaceholder(),
-    );
-  }
-}
-
-class HomePlaceholder extends StatelessWidget {
-  const HomePlaceholder({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Platform'),
-        actions: [EmergencyHelpButton(label: 'Bantuan', onPressed: () {})],
-      ),
-      body: const AsyncStateView<void>(
-        state: Empty(),
-        builder: _noop,
-        emptyMessage: 'Selamat datang',
-        offlineMessage: 'Anda sedang offline',
-        retryLabel: 'Coba lagi',
-      ),
-    );
-  }
-
-  static Widget _noop(BuildContext context, void _) => const SizedBox.shrink();
+void main() {
+  late final Session session;
+  final services = AppServices(
+    baseUrl: AppServices.configuredBaseUrl,
+    tokens: SecureTokenStore(),
+    onSessionExpired: () => session.expired(),
+  );
+  session = Session(services.auth)..restore();
+  runApp(ClientApp(services: services, session: session));
 }

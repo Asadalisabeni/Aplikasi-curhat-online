@@ -10,6 +10,7 @@ workspace:
   - apps/professional
   - packages/design_system
   - packages/api_client
+  - packages/app_core
 
 dev_dependencies:
   flutter_lints: ^5.0.0
