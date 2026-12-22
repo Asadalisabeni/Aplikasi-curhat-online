@@ -49,11 +49,27 @@ jobs:
 
   openapi:
     runs-on: ubuntu-latest
+    # Scramble reads the database schema to type model attributes, so it needs the migrated PostgreSQL schema.
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_DB: testing, POSTGRES_USER: testing, POSTGRES_PASSWORD: testing }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: testing
+      DB_USERNAME: testing
+      DB_PASSWORD: testing
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
-        with: { php-version: "8.4", extensions: "intl, zip, bcmath", coverage: none }
+        with: { php-version: "8.4", extensions: "pdo_pgsql, intl, zip, bcmath", coverage: none }
       - run: composer install --no-interaction --prefer-dist
       - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan migrate --force --no-interaction
       # Fails if code changed the API without regenerating docs/api/openapi.json.
       - run: php artisan scramble:export --path=../docs/api/openapi.json && git diff --exit-code -- ../docs/api/openapi.json
