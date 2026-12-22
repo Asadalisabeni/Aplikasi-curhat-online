@@ -23,6 +23,7 @@ enum Permission: string
     case RolesManage = 'roles.manage';
     case AuditView = 'audit.view';
     case IncidentsReview = 'incidents.review';
+    case SafetyResourcesManage = 'safety.resources_manage';
     case BreakGlassRequest = 'break_glass.request';
     case BreakGlassApprove = 'break_glass.approve';
     case SupportTickets = 'support.tickets';

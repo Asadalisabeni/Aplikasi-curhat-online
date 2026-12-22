@@ -25,7 +25,7 @@ final class RolesAndPermissionsSeeder extends Seeder
         'moderator' => [P::ModerationManage],
         'customer_support' => [P::UsersView, P::SupportTickets],
         'super_admin' => [P::RolesManage, P::SettingsManage, P::CommissionApprove, P::AuditView, P::BreakGlassApprove, P::UsersView],
-        'clinical_safety_officer' => [P::IncidentsReview, P::BreakGlassRequest],
+        'clinical_safety_officer' => [P::IncidentsReview, P::BreakGlassRequest, P::SafetyResourcesManage],
     ];
 
     public function run(): void

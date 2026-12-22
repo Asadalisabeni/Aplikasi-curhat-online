@@ -29,6 +29,9 @@ final class PlatformDefaultsSeeder extends Seeder
         'community.forum' => [false, 'Deferred: needs active moderation team'],
         'content.video' => [false, 'Deferred'],
         'safety.on_duty_escalation' => [false, 'SAF-07: only when an on-duty professional actually exists'],
+        // DL-004 / D-08: stays OFF until a licensed Clinical Lead approves the crisis procedures.
+        // While OFF, critical test #16 is not passed and consultations must not reach real users.
+        'safety.procedures_approved' => [false, 'D-08: crisis procedures not yet approved by a Clinical Lead'],
     ];
 
     public function run(): void
@@ -53,6 +56,8 @@ final class PlatformDefaultsSeeder extends Seeder
             ['booking.allowed_durations', null, [30, 45, 60, 90], 'Session lengths a professional may offer'],
             ['pricing.min_price_minor', 'ID', 5000000, 'Rp50.000 (ISO minor units; assumption)'],
             ['pricing.max_price_minor', 'ID', 500000000, 'Rp5.000.000 (ISO minor units; assumption)'],
+            ['consultation.join_early_minutes', null, 10, 'Room opens this many minutes before the start (assumption)'],
+            ['consultation.join_grace_minutes', null, 15, 'Room stays open this many minutes after the end (assumption)'],
             ['app.min_supported_version', null, ['android' => '0.1.0', 'ios' => '0.1.0'], 'Forced-update threshold'],
         ];
 

@@ -15,13 +15,13 @@ Status per 22 Des 2026. "Hijau" berarti test otomatis lulus **di SQLite dan Post
 | 7 | User dapat melakukan pembayaran | 6 | ⏳ belum | — |
 | 8 | Komisi 10:90 dihitung benar | 6 | ⏳ belum | — |
 | 9 | Pencatatan pendapatan profesional benar | 6 | ⏳ belum | — |
-| 10 | User dapat mengikuti konsultasi | 5 | ⏳ belum | — |
+| 10 | User dapat mengikuti konsultasi | 5 | 🟡 backend hijau | `tests/Feature/Consultation/ConsultationTest.php` (chat end-to-end, token video/suara, jendela waktu, akhir sesi, webhook). **Belum:** layar Flutter, uji dengan server LiveKit sungguhan (PoC D-09), konfirmasi via pembayaran (Phase 6) |
 | 11 | User dapat memberi review setelah konsultasi | 5/7 | ⏳ belum | — |
 | 12 | Profesional dapat mengajukan withdrawal | 6 | ⏳ belum | — |
 | 13 | Finance admin dapat memproses pencairan | 6 | ⏳ belum | — |
-| 14 | Seluruh transaksi memiliki audit trail | 3–6 | 🟡 sebagian | Audit hash chain + audit tiap aksi booking/verifikasi; transaksi pembayaran Phase 6 |
-| 15 | Pengguna tidak dapat mengakses data klinis tanpa hak | 5 | 🟡 sebagian | RBAC tanpa izin klinis (`RbacTest.php`); data klinis belum ada |
-| 16 | Fitur perlindungan pengguna sesuai prosedur yang disahkan | 5 | ⏳ belum | Butuh prosedur krisis yang disahkan Clinical Lead |
+| 14 | Seluruh transaksi memiliki audit trail | 3–6 | 🟡 sebagian | Audit hash chain + audit tiap aksi booking/verifikasi/sesi/catatan klinis (tanpa isi); transaksi pembayaran Phase 6 |
+| 15 | Pengguna tidak dapat mengakses data klinis tanpa hak | 5 | ✅ hijau (lapisan aplikasi) | `ClinicalAccessTest.php` (catatan/ringkasan ditolak untuk klien, profesional lain, dan 7 role staf), `ConsultationTest.php` (sesi & pesan tersembunyi dari non-peserta), `SafetyAdminTest.php`. Skema DB terpisah + role DB = hardening Phase 9 |
+| 16 | Fitur perlindungan pengguna sesuai prosedur yang disahkan | 5 | 🔴 **tidak dapat dinyatakan lulus** | Mekanismenya teruji (`SafetyTest.php`, `SafetyAdminTest.php`), tetapi **prosedur krisis belum disahkan Clinical Lead** (D-08); flag `safety.procedures_approved` mati |
 
 ## Cara menjalankan
 

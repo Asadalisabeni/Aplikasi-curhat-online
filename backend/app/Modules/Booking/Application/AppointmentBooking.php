@@ -157,6 +157,54 @@ final class AppointmentBooking
         return $count;
     }
 
+    /** Testing aid before payments exist (DL-004). Callers must check the environment. */
+    public function confirmForTesting(Appointment $appointment): Appointment
+    {
+        if (! in_array($appointment->status, [AppointmentStatus::Held, AppointmentStatus::PendingPayment], true)) {
+            throw new DomainProblem('invalid-transition', __('booking.invalid_transition'), 409);
+        }
+
+        return DB::transaction(function () use ($appointment): Appointment {
+            $from = $appointment->status;
+            $appointment->forceFill(['status' => AppointmentStatus::Confirmed, 'hold_expires_at' => null])->save();
+            $this->recordChange($appointment, $from, AppointmentStatus::Confirmed, null, 'confirmed_for_testing');
+            $this->audit->record('appointment.confirmed_for_testing', null, 'appointment', $appointment->id, ['from' => $from->value]);
+
+            return $appointment;
+        });
+    }
+
+    /** First participant joined the consultation. */
+    public function start(Appointment $appointment, string $actorId): Appointment
+    {
+        return $this->move($appointment, [AppointmentStatus::Confirmed], AppointmentStatus::InProgress, $actorId, null, 'appointment.started');
+    }
+
+    public function complete(Appointment $appointment, ?string $actorId, ?string $reason): Appointment
+    {
+        return $this->move($appointment, [AppointmentStatus::Confirmed, AppointmentStatus::InProgress], AppointmentStatus::Completed, $actorId, $reason, 'appointment.completed');
+    }
+
+    /** @param  list<AppointmentStatus>  $from */
+    private function move(Appointment $appointment, array $from, AppointmentStatus $to, ?string $actorId, ?string $reason, string $auditAction): Appointment
+    {
+        return DB::transaction(function () use ($appointment, $from, $to, $actorId, $reason, $auditAction): Appointment {
+            $locked = Appointment::query()->lockForUpdate()->findOrFail($appointment->id);
+            if ($locked->status === $to) {
+                return $locked;
+            }
+            if (! in_array($locked->status, $from, true)) {
+                throw new DomainProblem('invalid-transition', __('booking.invalid_transition'), 409);
+            }
+            $previous = $locked->status;
+            $locked->forceFill(['status' => $to])->save();
+            $this->recordChange($locked, $previous, $to, $actorId, $reason);
+            $this->audit->record($auditAction, $actorId, 'appointment', $locked->id, ['from' => $previous->value]);
+
+            return $locked;
+        });
+    }
+
     private function recordChange(Appointment $a, ?AppointmentStatus $from, AppointmentStatus $to, ?string $actorId, ?string $reason): void
     {
         $a->history()->create(['from_status' => $from?->value, 'to_status' => $to->value, 'actor_id' => $actorId, 'reason' => $reason]);

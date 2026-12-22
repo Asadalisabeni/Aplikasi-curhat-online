@@ -8,4 +8,5 @@ return [
     'client_overlap' => 'You already have another session at that time.',
     'too_many_holds' => 'Complete or cancel your unpaid bookings first.',
     'cannot_cancel' => 'This booking cannot be cancelled here.',
+    'invalid_transition' => 'This appointment is not in a state that allows this action.',
 ];

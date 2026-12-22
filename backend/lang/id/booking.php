@@ -8,4 +8,5 @@ return [
     'client_overlap' => 'Anda sudah memiliki sesi lain pada waktu tersebut.',
     'too_many_holds' => 'Selesaikan atau batalkan pemesanan yang belum dibayar terlebih dahulu.',
     'cannot_cancel' => 'Pemesanan ini tidak dapat dibatalkan dari sini.',
+    'invalid_transition' => 'Status janji ini tidak memungkinkan tindakan tersebut.',
 ];

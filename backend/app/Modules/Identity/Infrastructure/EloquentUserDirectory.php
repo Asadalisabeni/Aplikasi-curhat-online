@@ -26,6 +26,7 @@ final class EloquentUserDirectory implements UserDirectory
             timezone: $user->timezone,
             emailVerified: $user->email_verified_at !== null,
             phoneVerified: $user->phone_verified_at !== null,
+            displayName: $user->profile->pseudonym ?? $user->profile?->display_name,
         );
     }
 

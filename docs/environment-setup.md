@@ -82,3 +82,13 @@ php artisan scramble:export --path=../docs/api/openapi.json
 - Seeder kebijakan **DRAF** menolak berjalan di produksi; seeder referensi (negara, role) aman di semua environment.
 - Tidak ada secret di repo. `.env.example` hanya placeholder.
 - OTP SMS hanya ditulis ke log lokal; produksi membutuhkan adapter penyedia SMS/WhatsApp (belum diputuskan).
+
+## Konsultasi lokal (Phase 5)
+
+- **Chat realtime:** isi `REVERB_APP_ID/KEY/SECRET` di `backend/.env` (nilai acak lokal), set `BROADCAST_CONNECTION=reverb`, lalu jalankan `php artisan reverb:start`. Tanpa itu chat tetap bekerja lewat REST (`GET .../messages?after_id=`), hanya tidak realtime.
+- **Suara/video:** isi `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` dari server LiveKit dev Anda. Kosong = suara/video membalas 503 `rtc-unavailable`.
+- **Mengonfirmasi janji tanpa pembayaran** (hanya local/testing/staging, ditolak di production):
+
+```powershell
+php artisan booking:confirm-for-testing <appointment-id>
+```

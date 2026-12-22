@@ -2,10 +2,13 @@
 
 use App\Modules\Audit\AuditServiceProvider;
 use App\Modules\Booking\BookingServiceProvider;
+use App\Modules\Clinical\ClinicalServiceProvider;
 use App\Modules\Consent\ConsentServiceProvider;
+use App\Modules\Consultation\ConsultationServiceProvider;
 use App\Modules\Identity\IdentityServiceProvider;
 use App\Modules\Professional\ProfessionalServiceProvider;
 use App\Modules\Region\RegionServiceProvider;
+use App\Modules\Safety\SafetyServiceProvider;
 use App\Modules\Scheduling\SchedulingServiceProvider;
 use App\Modules\Settings\SettingsServiceProvider;
 use App\Providers\AppServiceProvider;
@@ -23,5 +26,8 @@ return [
     ProfessionalServiceProvider::class,
     SchedulingServiceProvider::class,
     BookingServiceProvider::class,
+    ConsultationServiceProvider::class,
+    ClinicalServiceProvider::class,
+    SafetyServiceProvider::class,
     AdminPanelProvider::class,
 ];

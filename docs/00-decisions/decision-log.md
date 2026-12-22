@@ -50,3 +50,16 @@ Catatan keputusan pemilik produk. Setiap entri bersifat final sampai digantikan 
   - Rahasia & kunci: Secrets Manager untuk kredensial; satu KMS key per kelas data (personal, clinical, messages, identity_docs, finance) yang membungkus kunci enkripsi field aplikasi.
   - Observability awal: CloudWatch Logs + alarm dasar; tracing (OpenTelemetry) menyusul.
 - **Yang belum diverifikasi:** ketersediaan setiap versi engine dan tipe instans di `ap-southeast-3` perlu dicek saat `terraform plan` pertama di akun AWS yang sebenarnya. Lokasi backup lintas region tetap menunggu kajian lokalisasi data (D-04/R-L6); sampai itu, backup hanya di region Jakarta.
+
+## DL-004
+
+- **Tanggal:** 22 Desember 2026
+- **Diputuskan oleh:** Pemilik produk (menerima rekomendasi tim)
+- **Menutup:** D-09 (sementara, lihat catatan), D-19. **Tidak menutup** D-08.
+
+| ID | Keputusan | Dampak pada desain |
+|---|---|---|
+| D-09 | **LiveKit** untuk suara/video, di balik adapter `RtcProvider` | Backend menerbitkan token akses LiveKit (JWT HS256, berlaku singkat, satu room per sesi) dan menerima webhook bertanda tangan untuk mencatat join/leave. Target: LiveKit self-host di AWS `ap-southeast-3` agar media tidak keluar Indonesia; LiveKit Cloud hanya setelah kajian transfer data (PRV-09). PoC kualitas jaringan Indonesia tetap perlu dilakukan sebelum produksi; vendor bisa diganti lewat adapter. |
+| D-19 | **Isi chat tidak disimpan di perangkat** | Aplikasi mengambil pesan dari server dan menyimpannya hanya di memori selama layar terbuka. Riwayat butuh koneksi. Tidak ada database lokal untuk pesan. |
+| — | **Konfirmasi janji selama Phase 5** (sebelum ada pembayaran) | Perintah `booking:confirm-for-testing` hanya untuk environment `local`, `testing`, `staging`; ditolak di produksi. Alur nyata (bayar → terkonfirmasi) dibangun di Phase 6. |
+| D-08 | **Clinical Lead belum ada** | Mekanisme keselamatan dibangun (kontak darurat terverifikasi, insiden, laporan), tetapi **tidak ada isi klinis yang dikarang**. Flag `safety.procedures_approved` = mati sampai prosedur disahkan; selama mati, critical test #16 tidak boleh dinyatakan lulus dan fitur konsultasi tidak boleh dirilis ke pengguna nyata. |

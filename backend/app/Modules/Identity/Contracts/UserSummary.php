@@ -16,5 +16,7 @@ final readonly class UserSummary
         public string $timezone,
         public bool $emailVerified,
         public bool $phoneVerified,
+        /** What other participants see: the pseudonym if set, else the display name. Never the legal name or email. */
+        public ?string $displayName = null,
     ) {}
 }
