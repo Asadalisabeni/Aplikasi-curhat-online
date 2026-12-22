@@ -21,3 +21,18 @@ crash.log
 
 # Flutter tool crash logs
 flutter_*.log
+
+# Secrets and signing material (never publish)
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+key.properties
+**/android/local.properties
+google-services.json
+GoogleService-Info.plist
+*credentials*.txt
+*.sqlite
+*.sqlite-journal
