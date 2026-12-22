@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars (git-ignored) and fill in. No secrets belong in this file.
+aws_account_id      = "123456789012"
+domain_name         = "api.staging.example.id"
+certificate_arn     = "arn:aws:acm:ap-southeast-3:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+uploads_bucket_name = "example-platform-staging-uploads"
+image_tag           = "replace-with-git-sha"

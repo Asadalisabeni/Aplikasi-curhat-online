@@ -1,0 +1,37 @@
+name: infra-ci
+
+on:
+  push: { branches: [main], paths: ["infra/terraform/**", ".github/workflows/infra-ci.yml"] }
+  pull_request:
+    paths: ["infra/terraform/**", ".github/workflows/infra-ci.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dir: [bootstrap, envs/staging]
+    defaults:
+      run: { working-directory: "infra/terraform/${{ matrix.dir }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: "~1.16" }
+      - run: terraform fmt -check -recursive -diff ../..
+        if: matrix.dir == 'bootstrap'
+      # No credentials and no backend: syntax, types and provider schema only. Nothing is planned or applied.
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      # Report-only until the first findings are triaged (see infra/terraform/README.md); then remove --soft-fail.
+      - name: Checkov IaC scan
+        run: pipx run checkov --directory infra/terraform --framework terraform --compact --quiet --soft-fail

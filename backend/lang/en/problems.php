@@ -16,4 +16,7 @@ return [
     'consent_required' => 'Required consent has not been given.',
     'otp_invalid' => 'The verification code is wrong or has expired.',
     'otp_cooldown' => 'Please wait before requesting a new code.',
+    'idempotency_key_required' => 'An Idempotency-Key header (16–128 characters) is required.',
+    'idempotency_key_reused' => 'This Idempotency-Key was already used for a different request.',
+    'idempotency_in_progress' => 'A request with this key is still being processed.',
 ];

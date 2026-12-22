@@ -1,5 +1,7 @@
 <?php
 
+use App\Shared\Logging\RedactSensitiveDataTap;
+use Monolog\Formatter\JsonFormatter;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -59,6 +61,7 @@ return [
         ],
 
         'single' => [
+            'tap' => [RedactSensitiveDataTap::class],
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
@@ -66,6 +69,7 @@ return [
         ],
 
         'daily' => [
+            'tap' => [RedactSensitiveDataTap::class],
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
@@ -82,6 +86,7 @@ return [
         ],
 
         'slack' => [
+            'tap' => [RedactSensitiveDataTap::class],
             'driver' => 'slack',
             'url' => env('LOG_SLACK_WEBHOOK_URL'),
             'username' => env('LOG_SLACK_USERNAME', env('APP_NAME', 'Laravel')),
@@ -91,6 +96,7 @@ return [
         ],
 
         'papertrail' => [
+            'tap' => [RedactSensitiveDataTap::class],
             'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'debug'),
             'handler' => env('LOG_PAPERTRAIL_HANDLER', SyslogUdpHandler::class),
@@ -102,7 +108,18 @@ return [
             'processors' => [PsrLogMessageProcessor::class],
         ],
 
+        // Production: structured JSON to stderr, collected by the platform log agent.
+        'json' => [
+            'driver' => 'monolog',
+            'level' => env('LOG_LEVEL', 'info'),
+            'handler' => StreamHandler::class,
+            'handler_with' => ['stream' => 'php://stderr'],
+            'formatter' => JsonFormatter::class,
+            'tap' => [RedactSensitiveDataTap::class],
+        ],
+
         'stderr' => [
+            'tap' => [RedactSensitiveDataTap::class],
             'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'debug'),
             'handler' => StreamHandler::class,
@@ -114,6 +131,7 @@ return [
         ],
 
         'syslog' => [
+            'tap' => [RedactSensitiveDataTap::class],
             'driver' => 'syslog',
             'level' => env('LOG_LEVEL', 'debug'),
             'facility' => env('LOG_SYSLOG_FACILITY', LOG_USER),
@@ -121,6 +139,7 @@ return [
         ],
 
         'errorlog' => [
+            'tap' => [RedactSensitiveDataTap::class],
             'driver' => 'errorlog',
             'level' => env('LOG_LEVEL', 'debug'),
             'replace_placeholders' => true,

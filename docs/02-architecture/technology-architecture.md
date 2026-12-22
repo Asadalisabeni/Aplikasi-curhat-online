@@ -27,7 +27,7 @@ Versi diverifikasi 22 Des 2026 — lihat [sources](../research/sources.md).
 
 ## 2. Hosting & region — ✅ DIPUTUSKAN: hyperscaler region Jakarta (D-10, [DL-002](../00-decisions/decision-log.md#dl-002))
 
-Penyedia spesifik dipilih di awal Phase 3. Analisis opsi di bawah dipertahankan sebagai latar belakang.
+**Penyedia: AWS, region Jakarta `ap-southeast-3`** ([DL-003](../00-decisions/decision-log.md#dl-003)). Terraform di [`infra/terraform/`](../../infra/terraform/README.md). Analisis opsi di bawah dipertahankan sebagai latar belakang.
 
 Kriteria: region dekat pengguna Indonesia (latensi), ketersediaan managed PostgreSQL & Redis, KMS, kepatuhan lokalisasi data ⚖️ (PP 71/2019 tentang PSTE & aturan sektor kesehatan perlu dicek apakah mewajibkan data kesehatan disimpan di Indonesia).
 

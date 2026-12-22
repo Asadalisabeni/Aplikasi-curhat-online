@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Settings\Database\Seeders;
+
+use App\Modules\Settings\Models\FeatureFlag;
+use App\Modules\Settings\Models\SystemSetting;
+use Illuminate\Database\Seeder;
+
+/**
+ * Reference defaults from approved decisions. Uses firstOrCreate so admin changes are never overwritten.
+ */
+final class PlatformDefaultsSeeder extends Seeder
+{
+    /** @var array<string, array{0: bool, 1: string}> MVP scope, DL-001 */
+    private const FLAGS = [
+        'consultation.chat' => [true, 'DL-001: chat consultations in MVP'],
+        'consultation.voice' => [true, 'DL-001: voice consultations in MVP'],
+        'consultation.video' => [true, 'DL-001: video consultations in MVP'],
+        'consultation.instant' => [false, 'DL-001: instant consultation deferred'],
+        'professional_category.psychologist' => [true, 'DL-001'],
+        'professional_category.counselor' => [true, 'DL-001'],
+        'professional_category.psychiatrist' => [false, 'DL-001: psychiatrists deferred pending legal review'],
+        'users.minors' => [false, 'DL-001: 18+ only; guardian flow deferred'],
+        'payments.wallet' => [false, 'Deferred: requires licensed partner and legal review'],
+        'payments.packages' => [false, 'Deferred: legal review'],
+        'payments.subscription' => [false, 'Deferred: legal review'],
+        'community.forum' => [false, 'Deferred: needs active moderation team'],
+        'content.video' => [false, 'Deferred'],
+        'safety.on_duty_escalation' => [false, 'SAF-07: only when an on-duty professional actually exists'],
+    ];
+
+    public function run(): void
+    {
+        foreach (self::FLAGS as $key => [$enabled, $description]) {
+            FeatureFlag::query()->firstOrCreate(['key' => $key, 'country_code' => null], compact('enabled', 'description'));
+        }
+
+        $settings = [
+            ['settlement.dispute_window_days', 'ID', 3, 'DL-002 / D-16'],
+            ['booking.hold_minutes', null, 10, 'Slot hold before payment (application-architecture §3.1)'],
+            ['payments.fee_bearer', 'ID', [
+                'qris' => 'platform',
+                'virtual_account' => 'platform',
+                'card' => 'client',
+                'international' => 'client',
+                'ewallet' => null, // D-21 pending: payments must refuse methods with an undecided bearer
+            ], 'DL-002 / D-05; e-wallet pending D-21'],
+            ['app.min_supported_version', null, ['android' => '0.1.0', 'ios' => '0.1.0'], 'Forced-update threshold'],
+        ];
+
+        foreach ($settings as [$key, $country, $value, $description]) {
+            SystemSetting::query()->firstOrCreate(['key' => $key, 'country_code' => $country], compact('value', 'description'));
+        }
+    }
+}

@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Modules\Consent\Database\Seeders\DraftPolicyDocumentSeeder;
 use App\Modules\Identity\Database\Seeders\RolesAndPermissionsSeeder;
 use App\Modules\Region\Database\Seeders\CountrySeeder;
+use App\Modules\Settings\Database\Seeders\PlatformDefaultsSeeder;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -14,7 +15,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call([CountrySeeder::class, RolesAndPermissionsSeeder::class]);
+        $this->call([CountrySeeder::class, RolesAndPermissionsSeeder::class, PlatformDefaultsSeeder::class]);
 
         if (! app()->isProduction()) {
             $this->call(DraftPolicyDocumentSeeder::class);

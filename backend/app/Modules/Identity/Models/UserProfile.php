@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Models;
 
+use App\Shared\Crypto\EncryptedField;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -28,6 +29,6 @@ final class UserProfile extends Model
 
     protected function casts(): array
     {
-        return ['date_of_birth' => 'encrypted'];
+        return ['date_of_birth' => EncryptedField::class.':personal'];
     }
 }

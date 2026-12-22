@@ -36,3 +36,17 @@ Catatan keputusan pemilik produk. Setiap entri bersifat final sampai digantikan 
 | D-16 | **Masa sengketa 3 hari** setelah sesi selesai sebelum dana profesional berstatus `available` | Nilai awal `settlement.dispute_window_days = 3` di `system_settings` per negara; dapat diubah admin dengan audit log. |
 
 - **Celah yang ditemukan saat mencatat:** rekomendasi D-05 tidak menyebut **e-wallet** (GoPay, OVO, DANA, ShopeePay), yang biayanya biasanya di antara QRIS dan kartu. Dicatat sebagai keputusan baru **D-21**, menunggu penawaran tertulis gateway (D-13). Sampai diputuskan, sistem tetap mendukung kedua opsi lewat konfigurasi.
+
+## DL-003
+
+- **Tanggal:** 22 Desember 2026
+- **Diputuskan oleh:** Pemilik produk
+- **Menutup:** pemilihan penyedia untuk D-10.
+- **Keputusan:** **AWS, region Asia Pacific (Jakarta) `ap-southeast-3`** untuk staging dan produksi Indonesia.
+- **Dampak pada desain:**
+  - Infrastruktur sebagai kode dengan Terraform di `infra/terraform/` (state di S3 dengan lockfile native, terenkripsi KMS).
+  - Komputasi: ECS Fargate (web, worker antrean, scheduler) di belakang Application Load Balancer; image di ECR.
+  - Data: RDS for PostgreSQL 17 (Multi-AZ di produksi), ElastiCache (Valkey) untuk Redis, S3 privat untuk berkas.
+  - Rahasia & kunci: Secrets Manager untuk kredensial; satu KMS key per kelas data (personal, clinical, messages, identity_docs, finance) yang membungkus kunci enkripsi field aplikasi.
+  - Observability awal: CloudWatch Logs + alarm dasar; tracing (OpenTelemetry) menyusul.
+- **Yang belum diverifikasi:** ketersediaan setiap versi engine dan tipe instans di `ap-southeast-3` perlu dicek saat `terraform plan` pertama di akun AWS yang sebenarnya. Lokasi backup lintas region tetap menunggu kajian lokalisasi data (D-04/R-L6); sampai itu, backup hanya di region Jakarta.

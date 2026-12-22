@@ -13,7 +13,7 @@ Urut berdasarkan seberapa memblokir. Kolom "Rekomendasi" adalah usulan tim, buka
 | D-07 | Kebijakan refund & pembatalan | Lihat business-model §7 | Usulan di §7 | 6 | PO, klinis |
 | D-08 | Siapa Clinical Lead berlisensi | — | Rekrut sebelum Phase 5 | 5 | PO |
 | D-09 | Vendor voice/video | LiveKit / Agora / lainnya | PoC 2 minggu dulu | 5 | Tech |
-| ~~D-10~~ | Cloud & region hosting | **✅ DIPUTUSKAN 22 Des 2026: hyperscaler region Jakarta** (penyedia spesifik dipilih di Phase 3) ([DL-002](decision-log.md#dl-002)) | — | — | — |
+| ~~D-10~~ | Cloud & region hosting | **✅ DIPUTUSKAN 22 Des 2026: hyperscaler region Jakarta** → **AWS ap-southeast-3** ([DL-002](decision-log.md#dl-002), [DL-003](decision-log.md#dl-003)) | — | — | — |
 | D-11 | Nasib booking yang sudah ada saat lisensi profesional Expired | batalkan+refund / izinkan sampai tanggal X | Batalkan + refund + bantu pindah profesional | 4 | Klinis, PO |
 | D-12 | Masa retensi tiap kelas data | — | Lihat ERD §6 | 3 | Hukum, klinis |
 | D-13 | Payment gateway Indonesia pertama | Xendit / Midtrans / lainnya | Bandingkan penawaran tertulis | 6 | Finance |

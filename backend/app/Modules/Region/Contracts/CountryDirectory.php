@@ -8,4 +8,7 @@ interface CountryDirectory
 {
     /** Returns the country only when the service is launched there. */
     public function findActive(string $code): ?CountryInfo;
+
+    /** @return list<CountryInfo> */
+    public function allActive(): array;
 }

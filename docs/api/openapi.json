@@ -501,6 +501,94 @@
                 }
             }
         },
+        "/config/bootstrap": {
+            "get": {
+                "operationId": "settings.bootstrap",
+                "tags": [
+                    "Bootstrap"
+                ],
+                "parameters": [
+                    {
+                        "name": "country",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "minLength": 2,
+                            "maxLength": 2
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "countries": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "features": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "boolean"
+                                                    }
+                                                },
+                                                "min_supported_version": {
+                                                    "type": "string"
+                                                },
+                                                "supported_locales": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "countries",
+                                                "features",
+                                                "min_supported_version",
+                                                "supported_locales"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/me": {
             "get": {
                 "operationId": "me.show",

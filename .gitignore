@@ -9,3 +9,12 @@ mobile/**/.dart_tool/
 mobile/**/build/
 mobile/**/.flutter-plugins*
 mobile/pubspec.lock
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+backend.hcl
+crash.log

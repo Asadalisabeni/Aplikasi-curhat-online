@@ -25,3 +25,9 @@ RUN composer dump-autoload --optimize --no-dev \
 USER www-data
 EXPOSE 9000
 CMD ["php-fpm"]
+
+# Web tier for ECS: nginx in the same task as php-fpm (shared localhost), serving built public assets.
+FROM nginx:stable-alpine AS web
+COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=app /var/www/html/public /var/www/html/public
+EXPOSE 8080

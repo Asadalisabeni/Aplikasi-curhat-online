@@ -16,4 +16,7 @@ return [
     'consent_required' => 'Persetujuan wajib belum diberikan.',
     'otp_invalid' => 'Kode verifikasi salah atau sudah kedaluwarsa.',
     'otp_cooldown' => 'Tunggu sebentar sebelum meminta kode baru.',
+    'idempotency_key_required' => 'Header Idempotency-Key wajib diisi (16–128 karakter).',
+    'idempotency_key_reused' => 'Idempotency-Key ini sudah dipakai untuk permintaan lain.',
+    'idempotency_in_progress' => 'Permintaan dengan kunci ini sedang diproses.',
 ];

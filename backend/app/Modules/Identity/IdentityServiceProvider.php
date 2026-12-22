@@ -6,9 +6,12 @@ namespace App\Modules\Identity;
 
 use App\Modules\Identity\Contracts\OtpSender;
 use App\Modules\Identity\Infrastructure\DevelopmentOtpSender;
+use App\Modules\Identity\Models\User;
+use App\Modules\Identity\Policies\UserPolicy;
 use App\Shared\Support\ModuleServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 
 final class IdentityServiceProvider extends ModuleServiceProvider
@@ -20,6 +23,8 @@ final class IdentityServiceProvider extends ModuleServiceProvider
 
     protected function bootModule(): void
     {
+        Gate::policy(User::class, UserPolicy::class);
+
         $email = fn (Request $r): string => mb_strtolower((string) $r->input('email'));
 
         RateLimiter::for('identity-login', fn (Request $r) => [
