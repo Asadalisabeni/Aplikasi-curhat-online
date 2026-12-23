@@ -14,6 +14,8 @@ interface UserDirectory
     /** Idempotent; audited by the implementation. */
     public function grantRole(string $userId, RoleName $role, ?string $actorId): void;
 
+    public function contact(string $userId): ?UserContact;
+
     /** False for unknown or inactive users. */
     public function hasPermission(string $userId, Permission $permission): bool;
 }

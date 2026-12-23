@@ -106,3 +106,9 @@ php artisan payments:simulate <appointment-id>
 - Refund dijalankan oleh outbox (`php artisan outbox:relay`, juga tiap menit lewat scheduler).
 - Scheduler (`php artisan schedule:work`) juga menjalankan: sinkron pembayaran yang tertinggal webhook (5 menit), rilis pendapatan setelah masa sengketa (per jam), `payments:reconcile` (harian, keluar non-zero bila ada selisih).
 - **Xendit sandbox (belum pernah dijalankan):** isi `PAYMENT_GATEWAY=xendit`, `XENDIT_SECRET_KEY` (kunci *development*), `XENDIT_WEBHOOK_TOKEN` (token verifikasi callback di dashboard), lalu daftarkan URL webhook `https://<host>/api/v1/payments/xendit/webhook` untuk event `payment_session.*` dan `refund.*`. Yang wajib dicek pertama: apakah `amount` dalam rupiah utuh (asumsi kode) atau unit minor.
+
+## Notifikasi & tugas terjadwal (Phase 8)
+- Notifikasi dikirim lewat outbox. Lokal, jalankan `php artisan outbox:relay` (atau `php artisan schedule:work`, yang juga menjalankan pengingat sesi tiap menit, anonimisasi akun tiap jam, dan pembersihan file ekspor data harian).
+- Email memakai mailer yang dikonfigurasi (`MAIL_MAILER=log` atau Mailpit). Push memakai `PUSH_DRIVER=log` (hanya dicatat di log) sampai kredensial Firebase ada.
+- Untuk FCM: buat service account di Firebase, simpan file JSON-nya **di luar repo**, isi `PUSH_DRIVER=fcm` dan `FIREBASE_CREDENTIALS=<path file>` di `backend/.env`. Adapter FCM belum pernah diuji ke Firebase.
+- Ekspor data pengguna disimpan terenkripsi di disk `local` (`storage/app/private/data-exports`) selama 7 hari.

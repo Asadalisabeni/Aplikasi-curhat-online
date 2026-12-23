@@ -13,12 +13,14 @@ use Illuminate\Support\Facades\Route;
 /** Admin resource → roles that may open it. Every other role must be refused. */
 const ADMIN_MATRIX = [
     'AppointmentResource' => ['admin', 'customer_support'],
+    'ArticleResource' => ['admin'],
     'AuditLogResource' => ['super_admin'],
     'BreakGlassGrantResource' => ['clinical_safety_officer', 'super_admin'],
     'CommissionRuleResource' => ['finance_admin', 'super_admin'],
     'EmergencyResourceResource' => ['clinical_safety_officer'],
     'FeatureFlagResource' => ['admin', 'super_admin'],
     'LedgerAccountResource' => ['finance_admin'],
+    'NotificationTemplateResource' => ['admin', 'super_admin'],
     'OrderResource' => ['finance_admin'],
     'ProfessionalResource' => ['verification_officer'],
     'RefundResource' => ['finance_admin'],
@@ -33,8 +35,9 @@ const ADMIN_MATRIX = [
 /**
  * Direct edits allowed in the panel (everything else changes only through dedicated, audited actions).
  * Emergency contacts: reference data; an edit to name/number/hours resets the verification (SAF-02).
+ * Articles: only drafts (and drafts sent back by the reviewer); reviewed text is frozen (10.1).
  */
-const EDIT_EXCEPTIONS = ['EmergencyResourceResource' => ['clinical_safety_officer']];
+const EDIT_EXCEPTIONS = ['EmergencyResourceResource' => ['clinical_safety_officer'], 'ArticleResource' => ['admin']];
 
 /** Endpoints reachable without a user token, each with the reason. Anything else must answer 401. */
 const PUBLIC_ROUTES = [
@@ -43,6 +46,8 @@ const PUBLIC_ROUTES = [
     'GET api/v1/categories', 'GET api/v1/specializations', 'GET api/v1/config/bootstrap', 'GET api/v1/policies',
     'GET api/v1/professionals', 'GET api/v1/professionals/{professionalId}',
     'GET api/v1/professionals/{professionalId}/availability', 'GET api/v1/professionals/{professionalId}/reviews', // public directory
+    'GET api/v1/content/categories', 'GET api/v1/articles', 'GET api/v1/articles/{slug}',           // published articles
+    'POST api/v1/auth/account-deletion/cancel',                                         // account cannot sign in during the grace period
     'GET api/v1/safety/resources',                                                        // crisis contacts must work logged out
     'POST api/v1/payments/xendit/webhook', 'POST api/v1/rtc/livekit/webhook',            // authenticated by signature/token
     'GET docs/api', 'GET docs/api.json',                                                  // Scramble: gated to local by viewApiDocs

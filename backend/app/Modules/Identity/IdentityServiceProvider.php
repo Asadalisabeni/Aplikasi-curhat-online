@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity;
 
+use App\Modules\Identity\Application\DataRights;
 use App\Modules\Identity\Contracts\OtpSender;
 use App\Modules\Identity\Contracts\UserDirectory;
 use App\Modules\Identity\Http\Middleware\EnsureUserIsActive;
 use App\Modules\Identity\Infrastructure\DevelopmentOtpSender;
 use App\Modules\Identity\Infrastructure\EloquentUserDirectory;
+use App\Modules\Identity\Infrastructure\IdentityPersonalData;
 use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Policies\UserPolicy;
+use App\Shared\Outbox\OutboxHandlers;
+use App\Shared\Privacy\PersonalDataContributor;
 use App\Shared\Support\ModuleServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Gate;
@@ -28,6 +33,7 @@ final class IdentityServiceProvider extends ModuleServiceProvider
 
     protected function bootModule(): void
     {
+        $this->app->tag([IdentityPersonalData::class], PersonalDataContributor::TAG);
         Gate::policy(User::class, UserPolicy::class);
         // Other modules protect routes with the alias, never by importing Identity\Http.
         $this->app->make(Router::class)->aliasMiddleware('active', EnsureUserIsActive::class);
@@ -43,6 +49,13 @@ final class IdentityServiceProvider extends ModuleServiceProvider
             Limit::perMinute(5)->by('otp:'.($r->user()?->getAuthIdentifier() ?? $email($r)).'|'.$r->ip()),
             Limit::perHour(30)->by('otp-ip:'.$r->ip()),
         ]);
+        $this->callAfterResolving(OutboxHandlers::class, function (OutboxHandlers $h): void {
+            $h->register(DataRights::EXPORT_OUTBOX, fn (array $p) => app(DataRights::class)->buildExport((string) $p['request_id']));
+        });
+        $this->callAfterResolving(Schedule::class, function (Schedule $s): void {
+            $s->call(fn () => app(DataRights::class)->processDueDeletions())->hourly()->name('privacy:process-deletions')->withoutOverlapping();
+            $s->call(fn () => app(DataRights::class)->expireExports())->daily()->name('privacy:expire-exports');
+        });
         RateLimiter::for('identity-refresh', fn (Request $r) => Limit::perMinute(30)->by('refresh:'.$r->ip()));
     }
 }

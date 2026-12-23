@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Identity\Infrastructure;
 
 use App\Modules\Audit\Contracts\AuditLogger;
+use App\Modules\Identity\Contracts\UserContact;
 use App\Modules\Identity\Contracts\UserDirectory;
 use App\Modules\Identity\Contracts\UserSummary;
 use App\Modules\Identity\Domain\Permission;
@@ -28,6 +29,16 @@ final class EloquentUserDirectory implements UserDirectory
             emailVerified: $user->email_verified_at !== null,
             phoneVerified: $user->phone_verified_at !== null,
             displayName: $user->profile->pseudonym ?? $user->profile?->display_name,
+        );
+    }
+
+    public function contact(string $userId): ?UserContact
+    {
+        $user = User::query()->find($userId);
+
+        return $user === null ? null : new UserContact(
+            $user->id, $user->email, $user->email_verified_at !== null, $user->locale, $user->timezone, $user->status === UserStatus::Active,
+            $user->status === UserStatus::PendingDeletion,
         );
     }
 

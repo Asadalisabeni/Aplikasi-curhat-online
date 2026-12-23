@@ -5,8 +5,10 @@ use App\Modules\Booking\BookingServiceProvider;
 use App\Modules\Clinical\ClinicalServiceProvider;
 use App\Modules\Consent\ConsentServiceProvider;
 use App\Modules\Consultation\ConsultationServiceProvider;
+use App\Modules\Content\ContentServiceProvider;
 use App\Modules\Identity\IdentityServiceProvider;
 use App\Modules\Ledger\LedgerServiceProvider;
+use App\Modules\Notification\NotificationServiceProvider;
 use App\Modules\Payment\PaymentServiceProvider;
 use App\Modules\Professional\ProfessionalServiceProvider;
 use App\Modules\Region\RegionServiceProvider;
@@ -35,5 +37,7 @@ return [
     LedgerServiceProvider::class,
     PaymentServiceProvider::class,
     ReviewServiceProvider::class,
+    NotificationServiceProvider::class,
+    ContentServiceProvider::class,
     AdminPanelProvider::class,
 ];

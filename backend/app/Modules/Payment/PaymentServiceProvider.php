@@ -14,6 +14,7 @@ use App\Modules\Payment\Console\SimulatePaymentCommand;
 use App\Modules\Payment\Infrastructure\Gateway\FakeGateway;
 use App\Modules\Payment\Infrastructure\Gateway\PaymentGateway;
 use App\Modules\Payment\Infrastructure\Gateway\XenditGateway;
+use App\Modules\Payment\Infrastructure\PaymentPersonalData;
 use App\Modules\Payment\Listeners\ApplyRefundPolicy;
 use App\Modules\Payment\Listeners\RecordServiceCompletion;
 use App\Modules\Payment\Models\CommissionRule;
@@ -24,6 +25,7 @@ use App\Modules\Payment\Models\WithdrawalRequest;
 use App\Modules\Payment\Policies\CommissionRulePolicy;
 use App\Modules\Payment\Policies\FinancePolicy;
 use App\Shared\Outbox\OutboxHandlers;
+use App\Shared\Privacy\PersonalDataContributor;
 use App\Shared\Support\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
@@ -59,6 +61,7 @@ final class PaymentServiceProvider extends ModuleServiceProvider
 
     protected function bootModule(): void
     {
+        $this->app->tag([PaymentPersonalData::class], PersonalDataContributor::TAG);
         foreach ([Order::class, Refund::class, WithdrawalRequest::class, Settlement::class] as $model) {
             Gate::policy($model, FinancePolicy::class);
         }

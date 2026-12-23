@@ -51,6 +51,9 @@ final class PlatformDefaultsSeeder extends Seeder
                 'ewallet' => null, // D-21 pending: payments must refuse methods with an undecided bearer
             ], 'DL-002 / D-05; e-wallet pending D-21'],
             ['booking.min_notice_minutes', null, 120, 'Earliest bookable start from now (assumption, PO to confirm)'],
+            ['booking.reschedule_min_hours', null, 24, 'Latest reschedule, hours before the current start (DL-007, assumption)'],
+            ['booking.reschedule_max', null, 1, 'Reschedules allowed per appointment (assumption)'],
+            ['account.deletion_grace_days', null, 14, 'Grace period before an account is anonymised (DL-007)'],
             ['booking.max_advance_days', null, 60, 'Booking horizon (assumption)'],
             ['booking.slot_step_minutes', null, 30, 'Grid for generated start times'],
             ['booking.allowed_durations', null, [30, 45, 60, 90], 'Session lengths a professional may offer'],

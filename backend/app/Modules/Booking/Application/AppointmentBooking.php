@@ -11,6 +11,7 @@ use App\Modules\Booking\Domain\AppointmentStatus;
 use App\Modules\Booking\Domain\CancelledBy;
 use App\Modules\Booking\Models\Appointment;
 use App\Modules\Identity\Contracts\UserDirectory;
+use App\Modules\Notification\Contracts\Notifier;
 use App\Modules\Professional\Contracts\ProfessionalDirectory;
 use App\Modules\Scheduling\Contracts\SlotFinder;
 use App\Modules\Settings\Contracts\Settings;
@@ -36,6 +37,7 @@ final class AppointmentBooking
         private readonly SlotFinder $slots,
         private readonly Settings $settings,
         private readonly AuditLogger $audit,
+        private readonly Notifier $notifier,
     ) {}
 
     public function hold(string $clientId, string $professionalId, string $offeringId, CarbonImmutable $startsAt): Appointment
@@ -147,11 +149,68 @@ final class AppointmentBooking
             $this->audit->record('appointment.cancelled', $actorId, 'appointment', $locked->id, ['from' => $from->value, 'by' => $by->value]);
 
             if ($paid) {
+                $this->notifyParticipants($locked, 'appointment.cancelled');
                 event(new AppointmentCancelled($before, $by, $actorId, $reason));
             }
 
             return $locked;
         });
+    }
+
+    /**
+     * Moves a confirmed (paid) appointment to another free slot of the same professional and service, at the
+     * same price (5.5). Allowed for the client or the professional, at most booking.reschedule_max times and
+     * no later than booking.reschedule_min_hours before the current start. Payment and ledger are untouched.
+     */
+    public function reschedule(Appointment $appointment, string $actorId, CarbonImmutable $newStart, ?string $reason): Appointment
+    {
+        $country = $this->users->find($appointment->client_id)?->countryCode;
+        $minHours = (int) $this->settings->get('booking.reschedule_min_hours', $country, 24);
+        $max = (int) $this->settings->get('booking.reschedule_max', $country, 1);
+        $offering = $this->professionals->bookableOffering($appointment->professional_id, $appointment->service_offering_id)
+            ?? throw new DomainProblem('professional-unavailable', __('booking.professional_unavailable'), 409);
+        $newStart = $newStart->utc()->startOfMinute();
+        $newEnd = $newStart->addMinutes($appointment->duration_min);
+
+        try {
+            return DB::transaction(function () use ($appointment, $actorId, $newStart, $newEnd, $reason, $minHours, $max, $offering): Appointment {
+                $this->lock($appointment->professional_id);
+                $this->lock($appointment->client_id);
+                $locked = Appointment::query()->lockForUpdate()->findOrFail($appointment->id);
+                if ($locked->status !== AppointmentStatus::Confirmed) {
+                    throw new DomainProblem('cannot-reschedule', __('booking.cannot_reschedule'), 409);
+                }
+                if ($locked->starts_at->lt(now()->addHours($minHours))) {
+                    throw new DomainProblem('reschedule-too-late', __('booking.reschedule_too_late', ['hours' => $minHours]), 409);
+                }
+                if ($locked->reschedule_count >= $max) {
+                    throw new DomainProblem('reschedule-limit', __('booking.reschedule_limit'), 409);
+                }
+                if ($newStart->equalTo($locked->starts_at) || ! $this->slots->isBookable($locked->professional_id, $offering->timezone, $locked->duration_min, $newStart)) {
+                    throw new DomainProblem('slot-unavailable', __('booking.slot_unavailable'), 409);
+                }
+                $overlap = Appointment::query()->whereKeyNot($locked->id)
+                    ->whereIn('status', AppointmentStatus::BLOCKING)
+                    ->where('starts_at', '<', $newEnd)->where('ends_at', '>', $newStart)
+                    ->where(fn ($q) => $q->where('professional_id', $locked->professional_id)->orWhere('client_id', $locked->client_id))
+                    ->exists();
+                if ($overlap) {
+                    throw new DomainProblem('slot-unavailable', __('booking.slot_unavailable'), 409);
+                }
+                $old = $locked->starts_at->toIso8601String();
+                $locked->forceFill(['starts_at' => $newStart, 'ends_at' => $newEnd, 'reschedule_count' => $locked->reschedule_count + 1])->save();
+                $this->recordChange($locked, AppointmentStatus::Confirmed, AppointmentStatus::Confirmed, $actorId, $reason ?? 'rescheduled');
+                $this->audit->record('appointment.rescheduled', $actorId, 'appointment', $locked->id, ['from' => $old, 'to' => $newStart->toIso8601String()]);
+                $this->notifyParticipants($locked, 'appointment.rescheduled');
+
+                return $locked;
+            });
+        } catch (QueryException $e) {
+            if (($e->errorInfo[0] ?? null) === '23P01') {
+                throw new DomainProblem('slot-unavailable', __('booking.slot_unavailable'), 409);
+            }
+            throw $e;
+        }
     }
 
     /** Held → pending payment; the reservation is extended until the payment session expires. */
@@ -192,6 +251,7 @@ final class AppointmentBooking
             $locked->forceFill(['status' => AppointmentStatus::Confirmed, 'hold_expires_at' => null])->save();
             $this->recordChange($locked, $from, AppointmentStatus::Confirmed, null, 'paid');
             $this->audit->record('appointment.confirmed', null, 'appointment', $locked->id, ['from' => $from->value]);
+            $this->notifyParticipants($locked, 'appointment.confirmed');
 
             return true;
         });
@@ -277,10 +337,26 @@ final class AppointmentBooking
             $this->audit->record($auditAction, $actorId, 'appointment', $locked->id, ['from' => $previous->value]);
             if ($to === AppointmentStatus::Completed) {
                 event(new AppointmentCompleted($locked->toSnapshot(), $reason));
+                $this->notifier->notify($locked->client_id, 'review.invite', 'appointment:'.$locked->id.':review.invite', [], ['appointment_id' => $locked->id]);
             }
 
             return $locked;
         });
+    }
+
+    /**
+     * Tells both the client and the professional. The dedupe key includes the start time, so a reschedule
+     * to a new time notifies again while a repeated call does not.
+     */
+    public function notifyParticipants(Appointment $a, string $type): void
+    {
+        $key = 'appointment:'.$a->id.':'.$type.':'.$a->starts_at->timestamp;
+        $params = ['starts_at' => $a->starts_at->toIso8601String()];
+        $this->notifier->notify($a->client_id, $type, $key, $params, ['appointment_id' => $a->id]);
+        $proUserId = $this->professionals->find($a->professional_id)?->userId;
+        if ($proUserId !== null) {
+            $this->notifier->notify($proUserId, $type, $key, $params, ['appointment_id' => $a->id]);
+        }
     }
 
     private function recordChange(Appointment $a, ?AppointmentStatus $from, AppointmentStatus $to, ?string $actorId, ?string $reason): void

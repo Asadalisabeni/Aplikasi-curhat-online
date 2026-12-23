@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Identity\Http\Controllers\AuthController;
+use App\Modules\Identity\Http\Controllers\DataRightsController;
 use App\Modules\Identity\Http\Controllers\MeController;
 use App\Modules\Identity\Http\Controllers\PhoneVerificationController;
 use App\Modules\Identity\Http\Middleware\EnsureUserIsActive;
@@ -13,6 +14,7 @@ Route::prefix('auth')->group(function (): void {
     Route::post('refresh', [AuthController::class, 'refresh'])->middleware('throttle:identity-refresh');
     Route::post('password/forgot', [AuthController::class, 'forgotPassword'])->middleware('throttle:identity-otp');
     Route::post('password/reset', [AuthController::class, 'resetPassword'])->middleware('throttle:identity-otp');
+    Route::post('account-deletion/cancel', [DataRightsController::class, 'cancelDeletion'])->middleware('throttle:identity-login');
 });
 
 Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (): void {
@@ -23,4 +25,10 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('me', [MeController::class, 'show']);
     Route::get('me/devices', [MeController::class, 'devices']);
     Route::delete('me/devices/{familyId}', [MeController::class, 'revokeDevice'])->whereUuid('familyId');
+
+    Route::get('me/data-exports', [DataRightsController::class, 'exports']);
+    Route::post('me/data-exports', [DataRightsController::class, 'requestExport'])->middleware('throttle:5,60');
+    Route::get('me/data-exports/{exportId}/download', [DataRightsController::class, 'download'])->whereUuid('exportId')->middleware('throttle:10,60');
+    Route::get('me/account-deletion', [DataRightsController::class, 'deletionInfo']);
+    Route::post('me/account-deletion', [DataRightsController::class, 'requestDeletion'])->middleware('throttle:identity-login');
 });

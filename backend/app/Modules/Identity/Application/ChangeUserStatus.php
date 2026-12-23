@@ -27,6 +27,9 @@ final class ChangeUserStatus
         if ($target->is($actor)) {
             throw new InvalidArgumentException('Staff cannot suspend their own account.');
         }
+        if (in_array($target->status, [UserStatus::Deleted, UserStatus::PendingDeletion], true)) {
+            throw new InvalidArgumentException('Deleted accounts, or accounts awaiting deletion, cannot be suspended.');
+        }
 
         DB::transaction(function () use ($target, $actor, $reason): void {
             $from = $target->status;

@@ -26,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $ends_at
  * @property AppointmentStatus $status
  * @property Carbon|null $hold_expires_at
+ * @property int $reschedule_count
  * @property Carbon|null $cancelled_at
  * @property string|null $cancelled_by
  * @property string|null $cancel_reason

@@ -11,4 +11,5 @@ enum UserStatus: string
     case Suspended = 'suspended';
     case Banned = 'banned';
     case PendingDeletion = 'pending_deletion';
+    case Deleted = 'deleted'; // anonymised (DL-007); terminal
 }

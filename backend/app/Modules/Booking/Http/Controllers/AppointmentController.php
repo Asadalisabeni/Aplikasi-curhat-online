@@ -77,6 +77,16 @@ final class AppointmentController
         return AppointmentResource::make($this->booking->cancel($appointment, (string) $request->user()?->getAuthIdentifier(), $data['reason'] ?? null));
     }
 
+    /** Move a paid appointment to another free slot of the same professional (once, at least 24 hours ahead by default). */
+    public function reschedule(Request $request, string $appointmentId): AppointmentResource
+    {
+        $data = $request->validate(['starts_at' => ['required', 'date'], 'reason' => ['nullable', 'string', 'max:500']]);
+        $appointment = $this->own($request, $appointmentId);
+        $this->withNames($request, [$appointment->professional_id]);
+
+        return AppointmentResource::make($this->booking->reschedule($appointment, (string) $request->user()?->getAuthIdentifier(), CarbonImmutable::parse($data['starts_at']), $data['reason'] ?? null));
+    }
+
     /** @param  list<string>  $ids */
     private function withNames(Request $request, array $ids): void
     {

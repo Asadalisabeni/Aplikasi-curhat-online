@@ -7,6 +7,7 @@ namespace App\Modules\Professional\Infrastructure;
 use App\Modules\Professional\Contracts\BookableOffering;
 use App\Modules\Professional\Contracts\ProfessionalDirectory;
 use App\Modules\Professional\Contracts\ProfessionalSnapshot;
+use App\Modules\Professional\Domain\VerificationStatus;
 use App\Modules\Professional\Models\ProfessionalProfile;
 use App\Modules\Professional\Models\ServiceOffering;
 use App\Modules\Settings\Contracts\FeatureFlags;
@@ -69,6 +70,6 @@ final class EloquentProfessionalDirectory implements ProfessionalDirectory
 
     private static function snapshot(ProfessionalProfile $p): ProfessionalSnapshot
     {
-        return new ProfessionalSnapshot($p->id, $p->user_id, $p->country_code, $p->timezone, $p->isBookable(), (string) $p->category_code);
+        return new ProfessionalSnapshot($p->id, $p->user_id, $p->country_code, $p->timezone, $p->isBookable(), (string) $p->category_code, $p->verification_status === VerificationStatus::Verified);
     }
 }

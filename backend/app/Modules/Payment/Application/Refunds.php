@@ -8,6 +8,7 @@ use App\Modules\Ledger\Contracts\JournalLine;
 use App\Modules\Ledger\Contracts\JournalRequest;
 use App\Modules\Ledger\Contracts\Ledger;
 use App\Modules\Ledger\Domain\AccountCode as A;
+use App\Modules\Notification\Contracts\Notifier;
 use App\Modules\Payment\Domain\Commission;
 use App\Modules\Payment\Domain\OrderStatus;
 use App\Modules\Payment\Domain\RefundCase;
@@ -37,6 +38,7 @@ final class Refunds
         private readonly PaymentGateway $gateway,
         private readonly Outbox $outbox,
         private readonly PaymentHistory $history,
+        private readonly Notifier $notifier,
     ) {}
 
     public function create(Order $order, int $amountMinor, RefundCase $case, ?string $reason, ?string $actorId): Refund
@@ -204,6 +206,12 @@ final class Refunds
     {
         $from = $refund->status->value;
         $refund->forceFill(['status' => $to])->save();
+        if (in_array($to, [RefundStatus::Succeeded, RefundStatus::CompletedManually], true)) {
+            $clientId = Order::query()->whereKey($refund->order_id)->value('client_id');
+            if (is_string($clientId)) {
+                $this->notifier->notify($clientId, 'refund.completed', 'refund:'.$refund->id, ['reference' => $refund->reference], ['refund_id' => $refund->id]);
+            }
+        }
         $this->history->record('refund', $refund->id, $from, $to->value, $actorId, $action, $context + ['amount_minor' => $refund->amount_minor]);
     }
 }

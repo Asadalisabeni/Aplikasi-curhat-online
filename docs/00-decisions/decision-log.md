@@ -91,3 +91,14 @@ Catatan keputusan pemilik produk. Setiap entri bersifat final sampai digantikan 
 | Review (#11) | **Langsung tampil, anonim** | Rating 1–5 + komentar opsional (maks. 1.000 karakter) dari klien untuk janji yang selesai, paling lambat 14 hari (setting), satu review per janji, tidak bisa diubah. Tampil sebagai "Klien terverifikasi". Moderator dapat menyembunyikan dengan alasan; profesional dapat melaporkan review. Review tersembunyi tidak dihitung di rata-rata |
 | Ekspor | **CSV saja** | Ekspor dari panel admin, tidak pernah memuat data klinis, identitas klien, atau nomor rekening lengkap; setiap ekspor diaudit; perlindungan *CSV injection* |
 | Cakupan | **Backend + admin dulu** | Layar Flutter (pembayaran Phase 6, review) menyusul |
+
+## DL-007
+
+- **Tanggal:** 23 Desember 2026
+- **Diputuskan oleh:** Pemilik produk (menerima rekomendasi tim)
+- **Cakupan:** Phase 8 diganti urutannya: **tutup celah P0 MVP dulu** (notifikasi & pengingat, artikel, hak subjek data, reschedule). Fitur Phase 8 yang bergantung hukum (subscription, paket, guardian/anak, eKYC) tetap menunggu. Tidak menutup D-12 (retensi).
+
+| Topik | Keputusan | Dampak pada desain |
+|---|---|---|
+| Hapus akun (PRV-05) | **Anonimkan, simpan yang wajib** | Permintaan → akun `pending_deletion`, semua sesi login dicabut, masa tenggang 14 hari (bisa dibatalkan dengan login lalu membatalkan). Setelah itu: email/telepon/nama/tanggal lahir dianonimkan, login ditutup, perangkat & notifikasi dihapus, komentar ulasan disembunyikan. **Tetap disimpan** dengan akses dibatasi: ledger & transaksi keuangan, catatan klinis & pesan konsultasi, audit log, riwayat persetujuan — sampai masa retensi (D-12) diputuskan. Pengguna diberi tahu apa yang tidak dihapus dan alasannya. Ditolak bila masih ada janji mendatang yang terkonfirmasi atau (profesional) saldo/pencairan terbuka |
+| Push (9.1) | **Adapter + driver log** | FCM HTTP v1 di balik adapter `PushGateway`; tanpa kredensial Firebase, push hanya dicatat di log. Template push **tidak boleh** memuat placeholder (tidak ada nama, waktu, atau informasi kesehatan); email memakai subjek netral |

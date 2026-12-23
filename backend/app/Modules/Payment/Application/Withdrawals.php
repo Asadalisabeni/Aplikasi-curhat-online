@@ -8,6 +8,7 @@ use App\Modules\Ledger\Contracts\JournalLine;
 use App\Modules\Ledger\Contracts\JournalRequest;
 use App\Modules\Ledger\Contracts\Ledger;
 use App\Modules\Ledger\Domain\AccountCode as A;
+use App\Modules\Notification\Contracts\Notifier;
 use App\Modules\Payment\Domain\WithdrawalStatus;
 use App\Modules\Payment\Models\PayoutAccount;
 use App\Modules\Payment\Models\WithdrawalRequest;
@@ -24,7 +25,7 @@ use Illuminate\Support\Str;
  */
 final class Withdrawals
 {
-    public function __construct(private readonly Ledger $ledger, private readonly Settings $settings, private readonly PaymentHistory $history) {}
+    public function __construct(private readonly Ledger $ledger, private readonly Settings $settings, private readonly PaymentHistory $history, private readonly Notifier $notifier) {}
 
     public function savePayoutAccount(ProfessionalSnapshot $pro, string $bankCode, string $accountNumber, string $holderName, string $actorId): PayoutAccount
     {
@@ -145,6 +146,10 @@ final class Withdrawals
             $apply($locked);
             $locked->status = $to;
             $locked->save();
+            if (in_array($to, [WithdrawalStatus::Completed, WithdrawalStatus::Rejected], true)) {
+                $this->notifier->notify($locked->requested_by, 'withdrawal.'.$to->value, 'withdrawal:'.$locked->id.':'.$to->value,
+                    ['reference' => $locked->reference], ['withdrawal_id' => $locked->id]);
+            }
             $this->history->record('withdrawal', $locked->id, $previous, $to->value, $actorId, 'withdrawal.'.$to->value, ['amount_minor' => $locked->amount_minor], $reason);
 
             return $locked;

@@ -29,13 +29,15 @@ Sumber kebenaran: `RolesAndPermissionsSeeder::GRANTS` dan policy tiap resource. 
 | Ulasan (moderasi) | moderator |
 | Insiden keselamatan, Kontak darurat | clinical_safety_officer |
 | Break-glass | clinical_safety_officer (ajukan, buka milik sendiri), super_admin (putuskan; tidak bisa membuka isi) |
-| Pengaturan sistem, Feature flag | admin, super_admin (lihat aturan ubah di bawah) |
+| Pengaturan sistem, Feature flag, Template notifikasi | admin, super_admin (lihat aturan ubah di bawah) |
+| Artikel (alur editorial) | admin (`content.manage`); persetujuan isi oleh profesional terverifikasi lewat aplikasi profesional |
 | Audit log | super_admin |
 
 **Lebih ketat dari matriks desain ([security-architecture §3](security-architecture.md)):** admin dan customer support tidak melihat transaksi sama sekali (desain: "◐ agregat/status"), dan super admin tidak melihat data keuangan. Bila perlu, tambahkan nanti dengan permission baru.
 
 ## Aturan yang ikut diuji
-- Tidak ada role yang bisa menghapus (`delete`/`deleteAny`) atau mengedit langsung record di resource admin mana pun. Perubahan hanya lewat aksi khusus yang diaudit. **Pengecualian tercatat:** `clinical_safety_officer` mengedit kontak darurat (perubahan nama/nomor/jam membatalkan verifikasi).
+- Tidak ada role yang bisa menghapus (`delete`/`deleteAny`) atau mengedit langsung record di resource admin mana pun. Perubahan hanya lewat aksi khusus yang diaudit. **Pengecualian tercatat:** `clinical_safety_officer` mengedit kontak darurat (perubahan nama/nomor/jam membatalkan verifikasi); `admin` mengedit artikel yang masih draf atau dikembalikan peninjau (teks yang sudah ditinjau terkunci).
 - Tidak ada resource admin untuk catatan klinis, ringkasan, atau pesan konsultasi. Satu-satunya jalan staf ke data itu adalah break-glass (DL-006).
-- Setiap route API wajib token, kecuali daftar publik yang tercatat di test (auth, direktori profesional publik, kontak darurat, webhook bertanda tangan, dokumentasi API yang di luar `local` dikunci gate Scramble).
+- Setiap route API wajib token, kecuali daftar publik yang tercatat di test (auth, pembatalan hapus akun selama masa tenggang, direktori profesional publik, artikel terbit, kontak darurat, webhook bertanda tangan, dokumentasi API yang di luar `local` dikunci gate Scramble).
 - Pengaturan: `safety.*` **terkunci** di panel (butuh pengesahan Clinical Lead, D-08); `refund.*`, `withdrawals.*`, `settlement.*`, `payment.*`, `break_glass.*`, `professional_category.*` hanya super admin; sisanya `settings.manage`. Setiap perubahan diaudit (nilai lama/baru + alasan).
+- Template notifikasi: teks push tidak boleh memuat placeholder (layar kunci); kanal lain hanya boleh memakai placeholder yang sudah ada; perubahan wajib alasan dan diaudit.
