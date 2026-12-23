@@ -36,3 +36,6 @@ GoogleService-Info.plist
 *credentials*.txt
 *.sqlite
 *.sqlite-journal
+
+# Stray SQLite databases created when DB_DATABASE is set without DB_CONNECTION
+backend/platform_test
