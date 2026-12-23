@@ -43,13 +43,14 @@ final class ReviewController
         $page = Review::query()->where('professional_id', $professionalId)->where('status', ReviewStatus::Published->value)
             ->latest()->orderBy('id')->paginate(20);
         $summary = $this->stats->forProfessionals([$professionalId])[$professionalId];
+        $author = $this->anonymousAuthor();
 
         return new JsonResponse([
             'data' => collect($page->items())->map(fn (Review $r) => [
                 'id' => $r->id,
                 'rating' => $r->rating,
                 'comment' => $r->comment,
-                'author' => __('review.anonymous_author'),
+                'author' => $author,
                 'written' => $r->created_at->format('Y-m'),
             ])->values(),
             'summary' => ['count' => $summary->count, 'average' => $summary->average],
@@ -78,6 +79,14 @@ final class ReviewController
         $this->reviews->report($review, (string) $request->user()?->getAuthIdentifier(), $data['reason']);
 
         return new JsonResponse(['data' => ['status' => 'reported']], 201);
+    }
+
+    /** Localised label shown instead of the client ("Klien terverifikasi"). */
+    private function anonymousAuthor(): string
+    {
+        $label = app('translator')->get('review.anonymous_author');
+
+        return is_string($label) ? $label : '';
     }
 
     /** @return array<string, mixed> */

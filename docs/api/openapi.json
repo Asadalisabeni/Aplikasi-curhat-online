@@ -4233,8 +4233,7 @@
                                                         ]
                                                     },
                                                     "author": {
-                                                        "type": "string",
-                                                        "const": "Verified client"
+                                                        "type": "string"
                                                     },
                                                     "written": {
                                                         "type": "string"
