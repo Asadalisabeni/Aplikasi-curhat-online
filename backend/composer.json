@@ -92,6 +92,11 @@
         }
     },
     "config": {
+        "audit": {
+            "ignore": {
+                "PKSA-fzw3-cjhk-3239": "DL-008: openspout ODS/XLSX reader DoS (GHSA-84qc-g7hh-cwgg). The app never reads ODS/XLSX files; Filament 5.12.7 still requires openspout ^4.23 and no fixed 4.x exists. Remove once a fix is installable."
+            }
+        },
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,

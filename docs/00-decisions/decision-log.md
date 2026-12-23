@@ -102,3 +102,17 @@ Catatan keputusan pemilik produk. Setiap entri bersifat final sampai digantikan 
 |---|---|---|
 | Hapus akun (PRV-05) | **Anonimkan, simpan yang wajib** | Permintaan → akun `pending_deletion`, semua sesi login dicabut, masa tenggang 14 hari (bisa dibatalkan dengan login lalu membatalkan). Setelah itu: email/telepon/nama/tanggal lahir dianonimkan, login ditutup, perangkat & notifikasi dihapus, komentar ulasan disembunyikan. **Tetap disimpan** dengan akses dibatasi: ledger & transaksi keuangan, catatan klinis & pesan konsultasi, audit log, riwayat persetujuan — sampai masa retensi (D-12) diputuskan. Pengguna diberi tahu apa yang tidak dihapus dan alasannya. Ditolak bila masih ada janji mendatang yang terkonfirmasi atau (profesional) saldo/pencairan terbuka |
 | Push (9.1) | **Adapter + driver log** | FCM HTTP v1 di balik adapter `PushGateway`; tanpa kredensial Firebase, push hanya dicatat di log. Template push **tidak boleh** memuat placeholder (tidak ada nama, waktu, atau informasi kesehatan); email memakai subjek netral |
+
+## DL-008
+
+- **Tanggal:** 23 Desember 2026
+- **Diputuskan oleh:** Pemilik produk
+- **Topik:** Pengecualian sementara di `composer audit` untuk advisory openspout
+
+| Hal | Isi |
+|---|---|
+| Advisory | `PKSA-fzw3-cjhk-3239` / [GHSA-84qc-g7hh-cwgg](https://github.com/openspout/openspout/security/advisories/GHSA-84qc-g7hh-cwgg): pembaca ODS/XLSX openspout bisa kehabisan memori saat membaca file yang sengaja dirusak (DoS). Versi terdampak `>=3.4.0, <=5.16.0`; diperbaiki di 5.16.1 |
+| Kenapa tidak diperbarui | `openspout/openspout` hanya dibawa Filament 5.12.7 (`filament/actions` mewajibkan `^4.23`); belum ada rilis 4.x yang diperbaiki |
+| Kenapa risikonya kecil | Aplikasi tidak pernah membaca file ODS/XLSX: tidak ada fitur impor Filament, dan ekspor CSV memakai kode sendiri (`CsvExport`), bukan openspout |
+| Keputusan | Advisory ini saja diabaikan lewat `config.audit.ignore` di `backend/composer.json`, dengan alasan tertulis. Advisory lain tetap menggagalkan CI |
+| Syarat pencabutan | Hapus pengecualian begitu Filament mengizinkan openspout ≥ 5.16.1 atau openspout merilis 4.x yang diperbaiki. **Jangan** menambah fitur impor file ODS/XLSX selama pengecualian ini ada |
