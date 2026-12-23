@@ -10,6 +10,7 @@ use App\Modules\Ledger\LedgerServiceProvider;
 use App\Modules\Payment\PaymentServiceProvider;
 use App\Modules\Professional\ProfessionalServiceProvider;
 use App\Modules\Region\RegionServiceProvider;
+use App\Modules\Review\ReviewServiceProvider;
 use App\Modules\Safety\SafetyServiceProvider;
 use App\Modules\Scheduling\SchedulingServiceProvider;
 use App\Modules\Settings\SettingsServiceProvider;
@@ -33,5 +34,6 @@ return [
     SafetyServiceProvider::class,
     LedgerServiceProvider::class,
     PaymentServiceProvider::class,
+    ReviewServiceProvider::class,
     AdminPanelProvider::class,
 ];

@@ -10,6 +10,7 @@ use App\Modules\Professional\Http\Resources\PublicProfessionalResource;
 use App\Modules\Professional\Models\ProfessionalCategory;
 use App\Modules\Professional\Models\ProfessionalProfile;
 use App\Modules\Professional\Models\Specialization;
+use App\Modules\Review\Contracts\ReviewStats;
 use App\Modules\Settings\Contracts\FeatureFlags;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -23,7 +24,7 @@ use Illuminate\Validation\Rule;
  */
 final class DiscoveryController
 {
-    public function __construct(private readonly FeatureFlags $flags) {}
+    public function __construct(private readonly FeatureFlags $flags, private readonly ReviewStats $ratings) {}
 
     /** Search and filter professionals. */
     public function index(Request $request): AnonymousResourceCollection
@@ -86,13 +87,18 @@ final class DiscoveryController
         };
         $query->orderBy('professional_profiles.id');
 
-        return PublicProfessionalResource::collection($query->paginate((int) ($f['per_page'] ?? 20))->withQueryString());
+        $page = $query->paginate((int) ($f['per_page'] ?? 20))->withQueryString();
+        $request->attributes->set(PublicProfessionalResource::RATINGS, $this->ratings->forProfessionals(collect($page->items())->pluck('id')->all()));
+
+        return PublicProfessionalResource::collection($page);
     }
 
     public function show(Request $request, string $professionalId): PublicProfessionalResource
     {
         $country = strtoupper((string) $request->query('country', 'ID'));
         $profile = $this->listable($country)->with(['category', 'specializations', 'offerings'])->findOrFail($professionalId);
+
+        $request->attributes->set(PublicProfessionalResource::RATINGS, $this->ratings->forProfessionals([$profile->id]));
 
         return PublicProfessionalResource::make($profile);
     }

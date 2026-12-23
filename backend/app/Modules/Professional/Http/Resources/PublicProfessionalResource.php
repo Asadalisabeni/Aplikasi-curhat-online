@@ -7,6 +7,7 @@ namespace App\Modules\Professional\Http\Resources;
 use App\Modules\Professional\Models\ProfessionalProfile;
 use App\Modules\Professional\Models\ServiceOffering;
 use App\Modules\Professional\Models\Specialization;
+use App\Modules\Review\Contracts\RatingSummary;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -17,6 +18,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class PublicProfessionalResource extends JsonResource
 {
+    /** Request attribute holding array<string, RatingSummary> for the profiles being rendered. */
+    public const RATINGS = 'professional.ratings';
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
@@ -33,6 +37,11 @@ final class PublicProfessionalResource extends JsonResource
             'offerings' => $this->offerings->where('active', true)->sortBy(['method', 'duration_min'])
                 ->map(fn (ServiceOffering $o) => OfferingResource::make($o)->resolve())->values(),
             'verified' => true,
+            'rating' => (function () use ($request): array {
+                $r = $request->attributes->get(self::RATINGS, [])[$this->id] ?? null;
+
+                return ['count' => $r instanceof RatingSummary ? $r->count : 0, 'average' => $r instanceof RatingSummary ? $r->average : null];
+            })(),
         ];
     }
 }

@@ -9,9 +9,12 @@ use App\Modules\Booking\Console\ConfirmForTestingCommand;
 use App\Modules\Booking\Contracts\AppointmentDirectory;
 use App\Modules\Booking\Infrastructure\AppointmentBusyTime;
 use App\Modules\Booking\Infrastructure\EloquentAppointmentDirectory;
+use App\Modules\Booking\Models\Appointment;
+use App\Modules\Booking\Policies\AppointmentPolicy;
 use App\Modules\Scheduling\Contracts\BusyTimeProvider;
 use App\Shared\Support\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Gate;
 
 final class BookingServiceProvider extends ModuleServiceProvider
 {
@@ -23,6 +26,8 @@ final class BookingServiceProvider extends ModuleServiceProvider
 
     protected function bootModule(): void
     {
+        Gate::policy(Appointment::class, AppointmentPolicy::class);
+
         if ($this->app->runningInConsole()) {
             $this->commands([ConfirmForTestingCommand::class]);
         }

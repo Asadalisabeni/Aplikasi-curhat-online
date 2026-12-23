@@ -29,4 +29,5 @@ enum Permission: string
     case SupportTickets = 'support.tickets';
     case RefundsManage = 'refunds.manage';
     case SettlementsRecord = 'settlements.record';
+    case BookingsView = 'bookings.view';
 }

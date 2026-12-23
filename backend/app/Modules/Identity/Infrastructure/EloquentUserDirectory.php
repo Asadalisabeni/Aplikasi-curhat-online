@@ -7,6 +7,7 @@ namespace App\Modules\Identity\Infrastructure;
 use App\Modules\Audit\Contracts\AuditLogger;
 use App\Modules\Identity\Contracts\UserDirectory;
 use App\Modules\Identity\Contracts\UserSummary;
+use App\Modules\Identity\Domain\Permission;
 use App\Modules\Identity\Domain\RoleName;
 use App\Modules\Identity\Domain\UserStatus;
 use App\Modules\Identity\Models\User;
@@ -28,6 +29,13 @@ final class EloquentUserDirectory implements UserDirectory
             phoneVerified: $user->phone_verified_at !== null,
             displayName: $user->profile->pseudonym ?? $user->profile?->display_name,
         );
+    }
+
+    public function hasPermission(string $userId, Permission $permission): bool
+    {
+        $user = User::query()->find($userId);
+
+        return $user !== null && $user->status === UserStatus::Active && $user->can($permission->value);
     }
 
     public function grantRole(string $userId, RoleName $role, ?string $actorId): void

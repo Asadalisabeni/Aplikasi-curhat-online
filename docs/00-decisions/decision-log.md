@@ -78,3 +78,16 @@ Catatan keputusan pemilik produk. Setiap entri bersifat final sampai digantikan 
 | D-17 | **Minimum Rp100.000, gratis 1×/minggu** | Disimpan di `system_settings` per negara. Biaya untuk penarikan kedua dalam seminggu **belum diputuskan**, jadi penarikan kedua dalam 7 hari ditolak (bukan dikenai biaya karangan). |
 
 - **Belum ditentukan dan tidak dikarang:** pajak (D-06) — tidak ada baris pajak; akun 2300 disiapkan tetapi tidak dipakai. Fee gateway per metode baru diketahui dari laporan settlement, sehingga dicatat saat settlement dibukukan, bukan saat pembayaran.
+
+## DL-006
+
+- **Tanggal:** 23 Desember 2026
+- **Diputuskan oleh:** Pemilik produk (menerima rekomendasi tim)
+- **Cakupan:** Phase 7 (admin, laporan, break-glass, review). Tidak menutup D-08 (Clinical Lead) maupun D-12 (retensi).
+
+| Topik | Keputusan | Dampak pada desain |
+|---|---|---|
+| Break-glass | **Selalu butuh persetujuan orang kedua; tidak ada jalur darurat** sampai SOP darurat disahkan Clinical Lead | Clinical Safety Officer mengajukan akses ke **satu sesi konsultasi** dengan kategori + alasan; pemegang `break_glass.approve` (Super Admin) yang **bukan** pengaju menyetujui atau menolak. Grant read-only, berlaku 60 menit (setting), hanya untuk pengaju. Setiap pembukaan pesan/catatan diaudit. Penyetuju tidak mendapat akses ke isi. Pemberitahuan ke pengguna menunggu kajian hukum ⚖️ (tidak dikirim) |
+| Review (#11) | **Langsung tampil, anonim** | Rating 1–5 + komentar opsional (maks. 1.000 karakter) dari klien untuk janji yang selesai, paling lambat 14 hari (setting), satu review per janji, tidak bisa diubah. Tampil sebagai "Klien terverifikasi". Moderator dapat menyembunyikan dengan alasan; profesional dapat melaporkan review. Review tersembunyi tidak dihitung di rata-rata |
+| Ekspor | **CSV saja** | Ekspor dari panel admin, tidak pernah memuat data klinis, identitas klien, atau nomor rekening lengkap; setiap ekspor diaudit; perlindungan *CSV injection* |
+| Cakupan | **Backend + admin dulu** | Layar Flutter (pembayaran Phase 6, review) menyusul |

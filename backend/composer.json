@@ -46,7 +46,8 @@
             "tests/Feature/Identity/helpers.php",
             "tests/Feature/Marketplace/helpers.php",
             "tests/Feature/Consultation/helpers.php",
-            "tests/Feature/Payment/helpers.php"
+            "tests/Feature/Payment/helpers.php",
+            "tests/Feature/Phase7/helpers.php"
         ]
     },
     "scripts": {

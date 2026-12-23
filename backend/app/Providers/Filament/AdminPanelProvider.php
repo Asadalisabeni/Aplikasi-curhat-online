@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
+use App\Filament\Admin\Widgets\FinanceStats;
+use App\Filament\Admin\Widgets\ModerationStats;
+use App\Filament\Admin\Widgets\OperationsStats;
+use App\Filament\Admin\Widgets\SafetyStats;
+use App\Filament\Admin\Widgets\VerificationStats;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -41,7 +46,7 @@ final class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\\Filament\\Admin\\Resources')
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\\Filament\\Admin\\Pages')
             ->pages([Dashboard::class])
-            ->widgets([AccountWidget::class])
+            ->widgets([AccountWidget::class, OperationsStats::class, VerificationStats::class, FinanceStats::class, SafetyStats::class, ModerationStats::class])
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,
