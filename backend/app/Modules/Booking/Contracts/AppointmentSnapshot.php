@@ -18,5 +18,7 @@ final readonly class AppointmentSnapshot
         public CarbonImmutable $startsAt,
         public CarbonImmutable $endsAt,
         public AppointmentStatus $status,
+        public int $priceMinor = 0,
+        public string $currency = 'IDR',
     ) {}
 }

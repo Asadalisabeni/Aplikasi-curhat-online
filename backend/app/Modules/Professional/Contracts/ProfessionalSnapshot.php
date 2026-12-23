@@ -12,5 +12,6 @@ final readonly class ProfessionalSnapshot
         public string $countryCode,
         public string $timezone,
         public bool $isBookable,
+        public string $categoryCode = '',
     ) {}
 }

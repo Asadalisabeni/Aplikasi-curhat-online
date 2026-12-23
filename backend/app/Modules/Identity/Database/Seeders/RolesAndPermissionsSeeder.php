@@ -20,7 +20,7 @@ final class RolesAndPermissionsSeeder extends Seeder
     /** @var array<string, list<P>> */
     private const GRANTS = [
         'admin' => [P::UsersView, P::UsersSuspend, P::ContentManage, P::SettingsManage],
-        'finance_admin' => [P::FinanceView, P::WithdrawalsApprove, P::CommissionPropose],
+        'finance_admin' => [P::FinanceView, P::WithdrawalsApprove, P::CommissionPropose, P::RefundsManage, P::SettlementsRecord],
         'verification_officer' => [P::ProfessionalsVerify],
         'moderator' => [P::ModerationManage],
         'customer_support' => [P::UsersView, P::SupportTickets],

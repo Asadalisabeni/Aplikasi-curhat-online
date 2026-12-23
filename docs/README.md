@@ -2,7 +2,7 @@
 
 **Tahap saat ini:** PHASE 4 — CORE MARKETPLACE (backend selesai, layar Flutter belum). Keputusan: DL-001–DL-003.
 **Tanggal penyusunan:** 22 Desember 2026
-**Status:** Backend Phase 3–5 teruji lokal di SQLite dan PostgreSQL 17; skeleton Flutter teruji lokal; Terraform lolos `validate`. CI belum pernah berjalan (repo belum di-push). Belum ada deployment. Lihat [phase-5-status](06-delivery/phase-5-status.md), [phase-4-status](06-delivery/phase-4-status.md) dan [critical business tests](07-testing/critical-business-tests.md).
+**Status:** Backend Phase 3–6 teruji lokal di SQLite dan PostgreSQL 17; skeleton Flutter teruji lokal; Terraform lolos `validate`. CI GitHub Actions hijau untuk commit Phase 5; Phase 6 belum di-commit. Pembayaran memakai gateway *fake*; Xendit belum diuji di sandbox. Belum ada deployment. Lihat [phase-6-status](06-delivery/phase-6-status.md), [phase-5-status](06-delivery/phase-5-status.md), [phase-4-status](06-delivery/phase-4-status.md) dan [critical business tests](07-testing/critical-business-tests.md).
 
 > Nama produk belum ditetapkan. Di seluruh dokumen dipakai nama kerja **"Platform"**. Alternatif nama ada di [05-design/uiux-and-branding.md](05-design/uiux-and-branding.md).
 

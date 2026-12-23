@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\Booking\Application;
 
 use App\Modules\Audit\Contracts\AuditLogger;
+use App\Modules\Booking\Contracts\AppointmentCancelled;
+use App\Modules\Booking\Contracts\AppointmentCompleted;
 use App\Modules\Booking\Domain\AppointmentStatus;
+use App\Modules\Booking\Domain\CancelledBy;
 use App\Modules\Booking\Models\Appointment;
 use App\Modules\Identity\Contracts\UserDirectory;
 use App\Modules\Professional\Contracts\ProfessionalDirectory;
@@ -18,7 +21,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Scheduled booking: reserve (hold) a slot, cancel a hold, expire stale holds.
- * Confirmation happens when payment succeeds (Phase 6).
+ * Confirmation happens when payment succeeds (Payment module, through AppointmentDirectory::confirmPaid).
  *
  * Double booking is prevented three ways: slot validation, an in-transaction overlap check under a
  * per-professional lock, and (PostgreSQL) exclusion constraints that the database enforces itself.
@@ -116,40 +119,112 @@ final class AppointmentBooking
         }
     }
 
-    public function cancel(Appointment $appointment, string $actorId, ?string $reason): Appointment
+    /**
+     * Cancels a reservation. Unpaid ones (held, pending payment) are simply released. A confirmed (paid)
+     * appointment can be cancelled until it starts; AppointmentCancelled is dispatched in the same transaction
+     * so the refund policy is applied atomically (DL-005).
+     */
+    public function cancel(Appointment $appointment, string $actorId, ?string $reason, CancelledBy $by = CancelledBy::Client): Appointment
     {
-        // Phase 4 scope: only unpaid reservations. Cancellation of paid sessions (refund policy) is Phase 6.
-        if (! in_array($appointment->status, [AppointmentStatus::Held, AppointmentStatus::PendingPayment], true)) {
-            throw new DomainProblem('cannot-cancel', __('booking.cannot_cancel'), 409);
-        }
+        return DB::transaction(function () use ($appointment, $actorId, $reason, $by): Appointment {
+            $locked = Appointment::query()->lockForUpdate()->findOrFail($appointment->id);
+            $from = $locked->status;
+            $paid = $from === AppointmentStatus::Confirmed;
+            $unpaid = in_array($from, [AppointmentStatus::Held, AppointmentStatus::PendingPayment], true);
+            if (! $unpaid && ! ($paid && $locked->starts_at->isFuture())) {
+                throw new DomainProblem('cannot-cancel', __('booking.cannot_cancel'), 409);
+            }
+            $before = $locked->toSnapshot();
 
-        return DB::transaction(function () use ($appointment, $actorId, $reason): Appointment {
-            $from = $appointment->status;
-            $appointment->forceFill([
+            $locked->forceFill([
                 'status' => AppointmentStatus::Cancelled,
                 'cancelled_at' => now(),
                 'cancelled_by' => $actorId,
                 'cancel_reason' => $reason,
+                'hold_expires_at' => null,
             ])->save();
-            $this->recordChange($appointment, $from, AppointmentStatus::Cancelled, $actorId, $reason);
-            $this->audit->record('appointment.cancelled', $actorId, 'appointment', $appointment->id, ['from' => $from->value]);
+            $this->recordChange($locked, $from, AppointmentStatus::Cancelled, $actorId, $reason);
+            $this->audit->record('appointment.cancelled', $actorId, 'appointment', $locked->id, ['from' => $from->value, 'by' => $by->value]);
 
-            return $appointment;
+            if ($paid) {
+                event(new AppointmentCancelled($before, $by, $actorId, $reason));
+            }
+
+            return $locked;
+        });
+    }
+
+    /** Held → pending payment; the reservation is extended until the payment session expires. */
+    public function awaitPayment(Appointment $appointment, string $clientId, CarbonImmutable $until): Appointment
+    {
+        return DB::transaction(function () use ($appointment, $clientId, $until): Appointment {
+            $locked = Appointment::query()->lockForUpdate()->findOrFail($appointment->id);
+            if ($locked->client_id !== $clientId) {
+                throw new DomainProblem('not-found', __('problems.not_found'), 404);
+            }
+            if (! in_array($locked->status, [AppointmentStatus::Held, AppointmentStatus::PendingPayment], true)
+                || $locked->hold_expires_at === null || $locked->hold_expires_at->isPast()) {
+                throw new DomainProblem('hold-expired', __('booking.hold_expired'), 409);
+            }
+            $from = $locked->status;
+            $locked->forceFill(['status' => AppointmentStatus::PendingPayment, 'hold_expires_at' => $until])->save();
+            if ($from !== AppointmentStatus::PendingPayment) {
+                $this->recordChange($locked, $from, AppointmentStatus::PendingPayment, $clientId, null);
+                $this->audit->record('appointment.pending_payment', $clientId, 'appointment', $locked->id);
+            }
+
+            return $locked;
+        });
+    }
+
+    /** Payment succeeded. False when the slot was already released (the payment must then be refunded). */
+    public function confirmPaid(Appointment $appointment): bool
+    {
+        return DB::transaction(function () use ($appointment): bool {
+            $locked = Appointment::query()->lockForUpdate()->findOrFail($appointment->id);
+            if (in_array($locked->status, [AppointmentStatus::Confirmed, AppointmentStatus::InProgress, AppointmentStatus::Completed], true)) {
+                return true;
+            }
+            if (! in_array($locked->status, [AppointmentStatus::Held, AppointmentStatus::PendingPayment], true)) {
+                return false;
+            }
+            $from = $locked->status;
+            $locked->forceFill(['status' => AppointmentStatus::Confirmed, 'hold_expires_at' => null])->save();
+            $this->recordChange($locked, $from, AppointmentStatus::Confirmed, null, 'paid');
+            $this->audit->record('appointment.confirmed', null, 'appointment', $locked->id, ['from' => $from->value]);
+
+            return true;
+        });
+    }
+
+    public function releaseUnpaid(Appointment $appointment): void
+    {
+        DB::transaction(function () use ($appointment): void {
+            $locked = Appointment::query()->lockForUpdate()->findOrFail($appointment->id);
+            if ($locked->status !== AppointmentStatus::PendingPayment) {
+                return;
+            }
+            $locked->forceFill(['status' => AppointmentStatus::Expired, 'hold_expires_at' => null])->save();
+            $this->recordChange($locked, AppointmentStatus::PendingPayment, AppointmentStatus::Expired, null, 'payment expired');
+            $this->audit->record('appointment.expired', null, 'appointment', $locked->id);
         });
     }
 
     /** Releases holds whose payment window passed. Run every minute by the scheduler. */
     public function expireStaleHolds(?\Closure $scope = null): int
     {
-        $query = Appointment::query()->where('status', AppointmentStatus::Held->value)->where('hold_expires_at', '<', now());
+        $query = Appointment::query()
+            ->whereIn('status', [AppointmentStatus::Held->value, AppointmentStatus::PendingPayment->value])
+            ->where('hold_expires_at', '<', now());
         if ($scope !== null) {
             $scope($query);
         }
 
         $count = 0;
         foreach ($query->get() as $appointment) {
+            $from = $appointment->status;
             $appointment->forceFill(['status' => AppointmentStatus::Expired])->save();
-            $this->recordChange($appointment, AppointmentStatus::Held, AppointmentStatus::Expired, null, 'hold expired');
+            $this->recordChange($appointment, $from, AppointmentStatus::Expired, null, 'hold expired');
             $this->audit->record('appointment.expired', null, 'appointment', $appointment->id);
             $count++;
         }
@@ -200,6 +275,9 @@ final class AppointmentBooking
             $locked->forceFill(['status' => $to])->save();
             $this->recordChange($locked, $previous, $to, $actorId, $reason);
             $this->audit->record($auditAction, $actorId, 'appointment', $locked->id, ['from' => $previous->value]);
+            if ($to === AppointmentStatus::Completed) {
+                event(new AppointmentCompleted($locked->toSnapshot(), $reason));
+            }
 
             return $locked;
         });

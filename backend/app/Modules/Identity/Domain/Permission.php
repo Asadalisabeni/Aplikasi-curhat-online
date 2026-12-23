@@ -27,4 +27,6 @@ enum Permission: string
     case BreakGlassRequest = 'break_glass.request';
     case BreakGlassApprove = 'break_glass.approve';
     case SupportTickets = 'support.tickets';
+    case RefundsManage = 'refunds.manage';
+    case SettlementsRecord = 'settlements.record';
 }

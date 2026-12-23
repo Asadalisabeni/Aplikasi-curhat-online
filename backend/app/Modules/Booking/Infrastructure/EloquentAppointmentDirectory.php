@@ -16,18 +16,7 @@ final class EloquentAppointmentDirectory implements AppointmentDirectory
 
     public function find(string $appointmentId): ?AppointmentSnapshot
     {
-        $a = Appointment::query()->find($appointmentId);
-
-        return $a === null ? null : new AppointmentSnapshot(
-            id: $a->id,
-            clientId: $a->client_id,
-            professionalId: $a->professional_id,
-            method: $a->method,
-            durationMin: $a->duration_min,
-            startsAt: CarbonImmutable::instance($a->starts_at),
-            endsAt: CarbonImmutable::instance($a->ends_at),
-            status: $a->status,
-        );
+        return Appointment::query()->find($appointmentId)?->toSnapshot();
     }
 
     public function markInProgress(string $appointmentId, string $actorId): void
@@ -38,5 +27,20 @@ final class EloquentAppointmentDirectory implements AppointmentDirectory
     public function markCompleted(string $appointmentId, ?string $actorId, ?string $reason = null): void
     {
         $this->booking->complete(Appointment::query()->findOrFail($appointmentId), $actorId, $reason);
+    }
+
+    public function markPendingPayment(string $appointmentId, string $clientId, CarbonImmutable $until): void
+    {
+        $this->booking->awaitPayment(Appointment::query()->findOrFail($appointmentId), $clientId, $until);
+    }
+
+    public function confirmPaid(string $appointmentId): bool
+    {
+        return $this->booking->confirmPaid(Appointment::query()->findOrFail($appointmentId));
+    }
+
+    public function releaseUnpaid(string $appointmentId): void
+    {
+        $this->booking->releaseUnpaid(Appointment::query()->findOrFail($appointmentId));
     }
 }

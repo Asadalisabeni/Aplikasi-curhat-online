@@ -6,6 +6,8 @@ use App\Modules\Clinical\ClinicalServiceProvider;
 use App\Modules\Consent\ConsentServiceProvider;
 use App\Modules\Consultation\ConsultationServiceProvider;
 use App\Modules\Identity\IdentityServiceProvider;
+use App\Modules\Ledger\LedgerServiceProvider;
+use App\Modules\Payment\PaymentServiceProvider;
 use App\Modules\Professional\ProfessionalServiceProvider;
 use App\Modules\Region\RegionServiceProvider;
 use App\Modules\Safety\SafetyServiceProvider;
@@ -29,5 +31,7 @@ return [
     ConsultationServiceProvider::class,
     ClinicalServiceProvider::class,
     SafetyServiceProvider::class,
+    LedgerServiceProvider::class,
+    PaymentServiceProvider::class,
     AdminPanelProvider::class,
 ];

@@ -1583,6 +1583,252 @@
                 }
             }
         },
+        "/appointments/{appointmentId}/checkout": {
+            "post": {
+                "operationId": "checkout.store",
+                "summary": "Start paying for a held appointment. Returns the gateway's hosted payment page; the app opens it in a\nbrowser tab. Requires an Idempotency-Key. Price and commission come from the server only",
+                "tags": [
+                    "Checkout"
+                ],
+                "parameters": [
+                    {
+                        "name": "appointmentId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "order_reference": {
+                                                    "type": "string"
+                                                },
+                                                "order_status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "pending_payment",
+                                                        "paid",
+                                                        "expired",
+                                                        "cancelled",
+                                                        "partially_refunded",
+                                                        "refunded"
+                                                    ]
+                                                },
+                                                "currency": {
+                                                    "type": "string"
+                                                },
+                                                "amount_minor": {
+                                                    "type": "integer"
+                                                },
+                                                "refunded_minor": {
+                                                    "type": "integer"
+                                                },
+                                                "payment_status": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "created",
+                                                        "pending",
+                                                        "paid",
+                                                        "expired",
+                                                        "failed",
+                                                        "duplicate",
+                                                        null
+                                                    ]
+                                                },
+                                                "checkout_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "expires_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "order_reference",
+                                                "order_status",
+                                                "currency",
+                                                "amount_minor",
+                                                "refunded_minor",
+                                                "payment_status",
+                                                "checkout_url",
+                                                "expires_at"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/appointments/{appointmentId}/payment": {
+            "get": {
+                "operationId": "checkout.show",
+                "summary": "Payment state for the app to poll after returning from the payment page. Re-checks the gateway",
+                "tags": [
+                    "Checkout"
+                ],
+                "parameters": [
+                    {
+                        "name": "appointmentId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "order_reference": {
+                                                    "type": "string"
+                                                },
+                                                "order_status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "pending_payment",
+                                                        "paid",
+                                                        "expired",
+                                                        "cancelled",
+                                                        "partially_refunded",
+                                                        "refunded"
+                                                    ]
+                                                },
+                                                "currency": {
+                                                    "type": "string"
+                                                },
+                                                "amount_minor": {
+                                                    "type": "integer"
+                                                },
+                                                "refunded_minor": {
+                                                    "type": "integer"
+                                                },
+                                                "payment_status": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "created",
+                                                        "pending",
+                                                        "paid",
+                                                        "expired",
+                                                        "failed",
+                                                        "duplicate",
+                                                        null
+                                                    ]
+                                                },
+                                                "checkout_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "expires_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "order_reference",
+                                                "order_status",
+                                                "currency",
+                                                "amount_minor",
+                                                "refunded_minor",
+                                                "payment_status",
+                                                "checkout_url",
+                                                "expires_at"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/pro/sessions/{sessionId}/note": {
             "get": {
                 "operationId": "clinical.note",
@@ -3474,6 +3720,476 @@
                 }
             }
         },
+        "/pro/appointments/{appointmentId}/cancel": {
+            "post": {
+                "operationId": "booking.proCancel",
+                "summary": "The professional cancels an upcoming appointment; a paid one is refunded in full (DL-005)",
+                "tags": [
+                    "ProCancel"
+                ],
+                "parameters": [
+                    {
+                        "name": "appointmentId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "minLength": 5,
+                                        "maxLength": 500
+                                    }
+                                },
+                                "required": [
+                                    "reason"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "held",
+                                                        "pending_payment",
+                                                        "confirmed",
+                                                        "in_progress",
+                                                        "completed",
+                                                        "cancelled",
+                                                        "expired",
+                                                        "no_show"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "status"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/pro/earnings": {
+            "get": {
+                "operationId": "proEarnings.show",
+                "tags": [
+                    "ProEarnings"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "currency": {
+                                                    "type": "string",
+                                                    "const": "IDR"
+                                                },
+                                                "balances": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "pending": {
+                                                            "type": "integer"
+                                                        },
+                                                        "available": {
+                                                            "type": "integer"
+                                                        },
+                                                        "reserved": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "pending",
+                                                        "available",
+                                                        "reserved"
+                                                    ]
+                                                },
+                                                "min_withdrawal_minor": {
+                                                    "type": "integer"
+                                                },
+                                                "dispute_window_days": {
+                                                    "type": "integer"
+                                                },
+                                                "orders": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "currency",
+                                                "balances",
+                                                "min_withdrawal_minor",
+                                                "dispute_window_days",
+                                                "orders"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/pro/payout-account": {
+            "get": {
+                "operationId": "proEarnings.payoutAccount",
+                "tags": [
+                    "ProEarnings"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ],
+                                            "properties": {
+                                                "bank_code": {
+                                                    "type": "string"
+                                                },
+                                                "account_last4": {
+                                                    "type": "string"
+                                                },
+                                                "changed_at": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "bank_code",
+                                                "account_last4",
+                                                "changed_at"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "proEarnings.savePayoutAccount",
+                "tags": [
+                    "ProEarnings"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "bank_code": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_]{2,16}$"
+                                    },
+                                    "account_number": {
+                                        "type": "string",
+                                        "pattern": "^[0-9]{6,20}$"
+                                    },
+                                    "account_holder_name": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 100
+                                    }
+                                },
+                                "required": [
+                                    "bank_code",
+                                    "account_number",
+                                    "account_holder_name"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "bank_code": {
+                                                    "type": "string"
+                                                },
+                                                "account_last4": {
+                                                    "type": "string"
+                                                },
+                                                "changed_at": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "bank_code",
+                                                "account_last4",
+                                                "changed_at"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/pro/withdrawals": {
+            "get": {
+                "operationId": "proEarnings.withdrawals",
+                "tags": [
+                    "ProEarnings"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "proEarnings.requestWithdrawal",
+                "summary": "Requires an Idempotency-Key",
+                "tags": [
+                    "ProEarnings"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "amount_minor": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    }
+                                },
+                                "required": [
+                                    "amount_minor"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "reference": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "requested",
+                                                        "approved",
+                                                        "completed",
+                                                        "rejected"
+                                                    ]
+                                                },
+                                                "amount_minor": {
+                                                    "type": "integer"
+                                                },
+                                                "fee_minor": {
+                                                    "type": "integer"
+                                                },
+                                                "currency": {
+                                                    "type": "string"
+                                                },
+                                                "bank_code": {
+                                                    "type": "string"
+                                                },
+                                                "account_last4": {
+                                                    "type": "string"
+                                                },
+                                                "requested_at": {
+                                                    "type": "string"
+                                                },
+                                                "completed_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "rejection_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "reference",
+                                                "status",
+                                                "amount_minor",
+                                                "fee_minor",
+                                                "currency",
+                                                "bank_code",
+                                                "account_last4",
+                                                "requested_at",
+                                                "completed_at",
+                                                "rejection_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/safety/resources": {
             "get": {
                 "operationId": "safety.resources",
@@ -3775,6 +4491,41 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/payments/xendit/webhook": {
+            "post": {
+                "operationId": "payment.xenditWebhook",
+                "tags": [
+                    "XenditWebhook"
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    },
+                    "401": {
+                        "description": ""
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
                     }
                 }
             }

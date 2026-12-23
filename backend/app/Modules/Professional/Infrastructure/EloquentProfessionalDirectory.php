@@ -69,6 +69,6 @@ final class EloquentProfessionalDirectory implements ProfessionalDirectory
 
     private static function snapshot(ProfessionalProfile $p): ProfessionalSnapshot
     {
-        return new ProfessionalSnapshot($p->id, $p->user_id, $p->country_code, $p->timezone, $p->isBookable());
+        return new ProfessionalSnapshot($p->id, $p->user_id, $p->country_code, $p->timezone, $p->isBookable(), (string) $p->category_code);
     }
 }

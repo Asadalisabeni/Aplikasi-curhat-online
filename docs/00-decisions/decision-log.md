@@ -63,3 +63,18 @@ Catatan keputusan pemilik produk. Setiap entri bersifat final sampai digantikan 
 | D-19 | **Isi chat tidak disimpan di perangkat** | Aplikasi mengambil pesan dari server dan menyimpannya hanya di memori selama layar terbuka. Riwayat butuh koneksi. Tidak ada database lokal untuk pesan. |
 | — | **Konfirmasi janji selama Phase 5** (sebelum ada pembayaran) | Perintah `booking:confirm-for-testing` hanya untuk environment `local`, `testing`, `staging`; ditolak di produksi. Alur nyata (bayar → terkonfirmasi) dibangun di Phase 6. |
 | D-08 | **Clinical Lead belum ada** | Mekanisme keselamatan dibangun (kontak darurat terverifikasi, insiden, laporan), tetapi **tidak ada isi klinis yang dikarang**. Flag `safety.procedures_approved` = mati sampai prosedur disahkan; selama mati, critical test #16 tidak boleh dinyatakan lulus dan fitur konsultasi tidak boleh dirilis ke pengguna nyata. |
+
+## DL-005
+
+- **Tanggal:** 23 Desember 2026
+- **Diputuskan oleh:** Pemilik produk (menerima rekomendasi tim)
+- **Menutup sementara:** D-13 (untuk sandbox), D-07, D-17. **Tidak menutup:** D-06 (pajak), D-14 (nama merchant), D-21 (fee e-wallet).
+
+| ID | Keputusan | Dampak pada desain |
+|---|---|---|
+| D-13 | **Xendit** sebagai gateway pertama, di balik adapter `PaymentGateway` | Pembayaran klien memakai **Payment Sessions** (`POST /sessions`, mode `PAYMENT_LINK`) — API Invoice lama sudah digantikan menurut dokumentasi Xendit (dicek 23 Des 2026). Webhook diverifikasi dengan header `x-callback-token` (perbandingan waktu-konstan) lalu status **selalu diambil ulang** lewat `GET /sessions/{id}`. Refund lewat `POST /v3/refunds` memakai `payment_id`; metode yang tidak didukung refund API (mis. Virtual Account, tidak tercantum) jatuh ke refund manual oleh finance. Pilihan masih bisa diganti setelah penawaran tertulis. |
+| — | **Pencairan (withdrawal) diproses manual** oleh finance (transfer bank + nomor referensi) lewat `ManualPayoutGateway` | Dokumentasi Payouts v3 Xendit tidak mencantumkan cara mengisi kode bank Indonesia (`routing_type_1/routing_value_1`), sehingga adapter Xendit Payout **tidak dibuat** sampai dicek di sandbox. |
+| D-07 | **Usulan business-model §7** dipakai sebagai aturan awal | Batal oleh klien ≥ 24 jam → refund 100%; < 24 jam → 50% (bagian yang ditahan dibagi 90:10 seperti biasa); klien tidak hadir → 0%; profesional batal/tidak hadir → 100%; gangguan teknis → refund manual oleh finance. Batas jam dan persentase disimpan di `system_settings` (🔶 asumsi sampai disahkan PO dan Clinical Lead). Sesi yang diakhiri karena **keselamatan** tidak dikenai penalti: dana profesional **tidak dirilis otomatis** dan ditandai untuk ditinjau. |
+| D-17 | **Minimum Rp100.000, gratis 1×/minggu** | Disimpan di `system_settings` per negara. Biaya untuk penarikan kedua dalam seminggu **belum diputuskan**, jadi penarikan kedua dalam 7 hari ditolak (bukan dikenai biaya karangan). |
+
+- **Belum ditentukan dan tidak dikarang:** pajak (D-06) — tidak ada baris pajak; akun 2300 disiapkan tetapi tidak dipakai. Fee gateway per metode baru diketahui dari laporan settlement, sehingga dicatat saat settlement dibukukan, bukan saat pembayaran.

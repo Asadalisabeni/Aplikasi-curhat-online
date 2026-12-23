@@ -58,6 +58,12 @@ final class PlatformDefaultsSeeder extends Seeder
             ['pricing.max_price_minor', 'ID', 500000000, 'Rp5.000.000 (ISO minor units; assumption)'],
             ['consultation.join_early_minutes', null, 10, 'Room opens this many minutes before the start (assumption)'],
             ['consultation.join_grace_minutes', null, 15, 'Room stays open this many minutes after the end (assumption)'],
+            // DL-005 (D-07, D-17): assumptions until approved by the PO and the Clinical Lead / finance.
+            ['refund.full_refund_hours', null, 24, 'Client cancels at least this many hours before start → 100 % refund'],
+            ['refund.late_cancel_percent', null, 50, 'Refund % when the client cancels later than that'],
+            ['withdrawals.min_minor', 'ID', 10000000, 'Rp100.000 minimum withdrawal (D-17)'],
+            ['withdrawals.free_per_days', 'ID', 7, 'One withdrawal per this many days; the fee for extra ones is undecided, so they are refused'],
+            ['withdrawals.cooling_off_hours', 'ID', 24, 'Wait after a payout account change (payment-and-commission §6)'],
             ['app.min_supported_version', null, ['android' => '0.1.0', 'ios' => '0.1.0'], 'Forced-update threshold'],
         ];
 

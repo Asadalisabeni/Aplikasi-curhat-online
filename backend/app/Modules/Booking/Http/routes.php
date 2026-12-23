@@ -3,6 +3,7 @@
 use App\Modules\Booking\Http\Controllers\AppointmentController;
 use App\Modules\Booking\Http\Controllers\AvailabilityQueryController;
 use App\Modules\Booking\Http\Controllers\ProAppointmentController;
+use App\Modules\Booking\Http\Controllers\ProCancelController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('professionals/{professionalId}/availability', AvailabilityQueryController::class)
@@ -15,4 +16,5 @@ Route::middleware(['auth:sanctum', 'active'])->group(function (): void {
     Route::post('appointments/{appointmentId}/cancel', [AppointmentController::class, 'cancel'])->whereUuid('appointmentId')->middleware('idempotent');
 
     Route::get('pro/appointments', ProAppointmentController::class);
+    Route::post('pro/appointments/{appointmentId}/cancel', ProCancelController::class)->whereUuid('appointmentId')->middleware('idempotent');
 });

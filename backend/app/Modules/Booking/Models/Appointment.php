@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Booking\Models;
 
+use App\Modules\Booking\Contracts\AppointmentSnapshot;
 use App\Modules\Booking\Domain\AppointmentStatus;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -46,6 +48,22 @@ final class Appointment extends Model
             'duration_min' => 'integer',
             'price_minor' => 'integer',
         ];
+    }
+
+    public function toSnapshot(): AppointmentSnapshot
+    {
+        return new AppointmentSnapshot(
+            id: $this->id,
+            clientId: $this->client_id,
+            professionalId: $this->professional_id,
+            method: $this->method,
+            durationMin: $this->duration_min,
+            startsAt: CarbonImmutable::instance($this->starts_at),
+            endsAt: CarbonImmutable::instance($this->ends_at),
+            status: $this->status,
+            priceMinor: (int) $this->price_minor,
+            currency: $this->currency,
+        );
     }
 
     /** @return HasMany<AppointmentStatusChange, $this> */

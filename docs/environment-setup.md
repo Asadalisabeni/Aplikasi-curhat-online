@@ -92,3 +92,17 @@ php artisan scramble:export --path=../docs/api/openapi.json
 ```powershell
 php artisan booking:confirm-for-testing <appointment-id>
 ```
+
+## Pembayaran lokal (Phase 6)
+
+- Default `PAYMENT_GATEWAY=fake`: tidak ada uang sungguhan dan tidak ada panggilan keluar. Gateway *fake* **ditolak di production** (aplikasi gagal start).
+- Alur uji: tahan slot → `POST /api/v1/appointments/{id}/checkout` (header `Idempotency-Key`) → simulasikan klien membayar:
+
+```powershell
+php artisan payments:simulate <appointment-id>
+```
+
+  Tambah `--expire` untuk mensimulasikan pembayaran kedaluwarsa. Hanya local/testing/staging.
+- Refund dijalankan oleh outbox (`php artisan outbox:relay`, juga tiap menit lewat scheduler).
+- Scheduler (`php artisan schedule:work`) juga menjalankan: sinkron pembayaran yang tertinggal webhook (5 menit), rilis pendapatan setelah masa sengketa (per jam), `payments:reconcile` (harian, keluar non-zero bila ada selisih).
+- **Xendit sandbox (belum pernah dijalankan):** isi `PAYMENT_GATEWAY=xendit`, `XENDIT_SECRET_KEY` (kunci *development*), `XENDIT_WEBHOOK_TOKEN` (token verifikasi callback di dashboard), lalu daftarkan URL webhook `https://<host>/api/v1/payments/xendit/webhook` untuk event `payment_session.*` dan `refund.*`. Yang wajib dicek pertama: apakah `amount` dalam rupiah utuh (asumsi kode) atau unit minor.
